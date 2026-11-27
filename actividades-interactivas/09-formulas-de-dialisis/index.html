@@ -3,22 +3,324 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fórmulas de diálisis | Actividad interactiva</title>
+  <title>Calculadora Nefrológica - UF Total e Ingesta de Líquidos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; font-family: Arial, sans-serif; background: #f2f6fb; color: #203047; }
-    main { width: min(680px, 100%); padding: 32px; background: white; border-radius: 18px; box-shadow: 0 8px 28px #20304718; }
-    h1 { color: #176b87; }
-    .tag { display: inline-block; padding: 6px 12px; border-radius: 20px; background: #e2f3f7; color: #176b87; font-size: 14px; }
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+    
+    body {
+      font-family: 'Fredoka', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(270deg, #dcf8ff, #7dd3fc, #dcf8ff);
+      background-size: 600% 600%;
+      animation: WaterFlow 20s ease infinite;
+    }
+
+    @keyframes WaterFlow {
+        0%{background-position:0% 50%}
+        50%{background-position:100% 50%}
+        100%{background-position:0% 50%}
+    }
+
+    .main-card {
+      width: 92%;
+      max-width: 1250px;
+      background-color: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 2.5rem;
+      padding: 2.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      margin-top: 3vh;
+      margin-bottom: 3vh;
+    }
+
+    input[type="number"] {
+      transition: all 0.2s ease;
+    }
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+    }
   </style>
 </head>
-<body>
-  <main>
-    <span class="tag">Alumno 9</span>
-    <h1>Fórmulas de diálisis</h1>
-    <p><strong>Esta es la carpeta de trabajo asignada para esta actividad.</strong></p>
-    <p>Reemplaza esta plantilla con tu actividad interactiva desarrollada con HTML, CSS y JavaScript.</p>
-    <p>Incluye tu nombre, grupo, objetivo, instrucciones claras y retroalimentación para quien utilice la actividad.</p>
-  </main>
+<body class="py-4 px-4 flex flex-col items-center">
+
+  <div class="main-card">
+    
+    <!-- Encabezado -->
+    <div class="text-center mb-8">
+      <span class="inline-block bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2">
+        Área de Nefrología y Terapia Sustitutiva Renal
+      </span>
+      <h1 class="text-3xl md:text-5xl font-extrabold text-sky-900 tracking-wide uppercase">
+        Calculadora de UF Total y Control de Líquidos
+      </h1>
+      <p class="text-slate-600 mt-2 text-base md:text-lg max-w-3xl mx-auto">
+        Herramienta clínica para el cálculo post-diálisis de Ultrafiltración (UF) total y estimación de ingesta hídrica recomendada en 24 horas.
+      </p>
+    </div>
+
+    <!-- Ficha Técnica Breve -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div class="bg-sky-50/80 p-4 rounded-2xl border border-sky-200">
+        <span class="text-xs font-bold text-sky-800 uppercase block mb-1">🎯 Objetivo Clínico</span>
+        <p class="text-xs text-slate-700">Determinar con precisión el volumen ultrafiltrado tras la terapia y establecer el límite seguro de líquidos orales.</p>
+      </div>
+      <div class="bg-sky-50/80 p-4 rounded-2xl border border-sky-200">
+        <span class="text-xs font-bold text-sky-800 uppercase block mb-1">🩺 Población</span>
+        <p class="text-xs text-slate-700">Pacientes renales crónicos o agudos en programa de Hemodiálisis (HD) o Diálisis Peritoneal (DP).</p>
+      </div>
+      <div class="bg-sky-50/80 p-4 rounded-2xl border border-sky-200">
+        <span class="text-xs font-bold text-sky-800 uppercase block mb-1">📋 Instrucciones</span>
+        <p class="text-xs text-slate-700">Selecciona la modalidad, ingresa los valores registrados al término de la sesión y revisa los resultados automáticos.</p>
+      </div>
+    </div>
+
+    <!-- Selector de Modalidad -->
+    <div class="flex justify-center gap-4 mb-8">
+      <button id="btn-hd" onclick="setMode('hd')" class="px-6 py-2.5 rounded-2xl font-bold text-sm bg-sky-600 text-white shadow-md transition-all">
+        🩸 Hemodiálisis (Por Peso)
+      </button>
+      <button id="btn-dp" onclick="setMode('dp')" class="px-6 py-2.5 rounded-2xl font-bold text-sm bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all">
+        💧 Diálisis Peritoneal (Por Bolsas)
+      </button>
+    </div>
+
+    <!-- Contenedor Principal de Fórmulas -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Columna Izquierda: Ingreso de Datos -->
+      <div class="lg:col-span-7 flex flex-col gap-6">
+        
+        <!-- FÓRMULA 1: UF TOTAL -->
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-extrabold text-sky-900">1. Cálculo de UF Total</h2>
+            <span class="text-xs font-bold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">Fórmula 1</span>
+          </div>
+
+          <!-- Campos Hemodiálisis -->
+          <div id="inputs-hd" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Peso Pre-diálisis (kg)</label>
+              <input type="number" step="0.1" id="peso-pre" placeholder="Ej. 72.5" oninput="calcularTodo()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Peso Post-diálisis (kg)</label>
+              <input type="number" step="0.1" id="peso-post" placeholder="Ej. 70.0" oninput="calcularTodo()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Ingresos IV/Retorno (mL)</label>
+              <input type="number" step="10" id="ingresos-iv" value="0" placeholder="Ej. 200" oninput="calcularTodo()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800">
+            </div>
+          </div>
+
+          <!-- Campos Diálisis Peritoneal (oculto por defecto) -->
+          <div id="inputs-dp" class="hidden grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Volumen Total Infundido (mL)</label>
+              <input type="number" step="50" id="vol-infundido" placeholder="Ej. 8000" oninput="calcularTodo()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Volumen Total Drenado (mL)</label>
+              <input type="number" step="50" id="vol-drenado" placeholder="Ej. 9200" oninput="calcularTodo()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800">
+            </div>
+          </div>
+
+          <div class="mt-4 bg-white p-3 rounded-xl border border-slate-200 text-xs text-slate-500">
+            <strong id="formula-1-label">Fórmula aplicada:</strong> <span id="formula-1-text">[(Peso Pre - Peso Post) × 1000] + Ingresos IV</span>
+          </div>
+        </div>
+
+        <!-- FÓRMULA 2: INGESTA DE LÍQUIDOS -->
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-extrabold text-sky-900">2. Ingesta de Líquidos Permitida</h2>
+            <span class="text-xs font-bold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">Fórmula 2</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Orina de 24 horas / Diuresis residual (mL)</label>
+              <input type="number" step="10" id="orina-24" placeholder="Ej. 400 (0 si es anúrico)" oninput="calcularTodo()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Pérdidas insensibles base (mL)</label>
+              <select id="perdidas-base" onchange="calcularTodo()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800">
+                <option value="500">500 mL (Estándar)</option>
+                <option value="600">600 mL (Clima cálido / Actividad)</option>
+                <option value="750">750 mL (Máximo permitido)</option>
+                <option value="0">0 mL (Solo UF Total + Orina 24h)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-4 bg-white p-3 rounded-xl border border-slate-200 text-xs text-slate-500">
+            <strong>Fórmula aplicada:</strong> UF Total + Orina de 24 hrs (y comparación con estándar clínico: Orina 24 hrs + Pérdidas insensibles).
+          </div>
+        </div>
+
+        <button onclick="limpiarCampos()" class="self-start px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs uppercase tracking-wider transition-all">
+          🔄 Limpiar Datos
+        </button>
+
+      </div>
+
+      <!-- Columna Derecha: Resultados Automáticos -->
+      <div class="lg:col-span-5 sticky top-4 flex flex-col gap-5">
+        
+        <!-- Tarjeta Resultado UF Total -->
+        <div class="bg-sky-50 border-2 border-sky-300 rounded-3xl p-6 shadow-md text-center">
+          <span class="text-xs uppercase font-bold tracking-widest text-sky-700">Resultado 1: Ultrafiltración</span>
+          <div class="text-4xl md:text-5xl font-extrabold text-sky-950 my-2">
+            <span id="res-uf">0</span> <span class="text-xl font-bold text-sky-700">mL</span>
+          </div>
+          <p class="text-xs text-slate-600" id="uf-interpretacion">
+            Ingresa los datos de la sesión para calcular la UF Total extraída.
+          </p>
+        </div>
+
+        <!-- Tarjeta Resultado Líquidos a Ingerir -->
+        <div class="bg-emerald-50 border-2 border-emerald-300 rounded-3xl p-6 shadow-md text-center">
+          <span class="text-xs uppercase font-bold tracking-widest text-emerald-700">Resultado 2: Balance y Líquidos</span>
+          
+          <div class="my-3">
+            <span class="text-xs font-bold text-slate-500 block">Suma Directa (UF Total + Orina 24h):</span>
+            <div class="text-3xl md:text-4xl font-extrabold text-emerald-950">
+              <span id="res-suma-directa">0</span> <span class="text-lg font-bold text-emerald-700">mL</span>
+            </div>
+          </div>
+
+          <div class="w-full my-3 border-t border-emerald-200"></div>
+
+          <div class="bg-white/90 p-4 rounded-2xl border border-emerald-200 text-left">
+            <span class="text-xs font-bold text-emerald-800 uppercase block mb-1">💡 Recomendación Hídrica Diaria (24h):</span>
+            <p class="text-sm font-extrabold text-slate-800 mb-1">
+              Ingesta sugerida: <span id="res-ingesta-clinica" class="text-emerald-700">500 mL / día</span>
+            </p>
+            <p class="text-xs text-slate-600 leading-relaxed" id="ingesta-desc">
+              Incluye líquidos en bebidas, sopas, gelatinas y frutas con alto contenido de agua para evitar sobrecarga hídrica interdiálisis.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Nota Ética y Privacidad -->
+    <div class="mt-8 bg-amber-50/90 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
+      <strong>🔒 Consideraciones Éticas y Responsabilidad Clínica:</strong> Esta calculadora es una herramienta de apoyo para el personal de enfermería y nefrología. <strong>No solicita ni almacena datos personales del paciente</strong> y no sustituye la prescripción médica individualizada.
+    </div>
+
+  </div>
+
+  <!-- Pie de página -->
+  <footer class="text-center text-slate-600 font-medium py-3 px-8 rounded-full bg-white/70 backdrop-blur-sm shadow-inner mb-3">
+    Desarrollado por <span class="font-bold text-sky-600">Sandra Estrellita Mosso Bruno</span>
+  </footer>
+
+  <!-- Referencia Bibliográfica -->
+  <div class="max-w-4xl text-center text-xs text-slate-500 pb-6 px-4">
+    <strong>Referencia bibliográfica:</strong> W3Schools. (s. f.). HTML CSS. Recuperado el 29 de octubre de 2026, de https://www.w3schools.com/html/html_css.asp
+  </div>
+
+  <script>
+    let currentMode = 'hd';
+
+    function setMode(mode) {
+      currentMode = mode;
+      const btnHd = document.getElementById('btn-hd');
+      const btnDp = document.getElementById('btn-dp');
+      const inputsHd = document.getElementById('inputs-hd');
+      const inputsDp = document.getElementById('inputs-dp');
+      const formulaText = document.getElementById('formula-1-text');
+
+      if (mode === 'hd') {
+        btnHd.className = "px-6 py-2.5 rounded-2xl font-bold text-sm bg-sky-600 text-white shadow-md transition-all";
+        btnDp.className = "px-6 py-2.5 rounded-2xl font-bold text-sm bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all";
+        inputsHd.classList.remove('hidden');
+        inputsHd.classList.add('grid');
+        inputsDp.classList.add('hidden');
+        inputsDp.classList.remove('grid');
+        formulaText.textContent = "[(Peso Pre - Peso Post) × 1000] + Ingresos IV";
+      } else {
+        btnDp.className = "px-6 py-2.5 rounded-2xl font-bold text-sm bg-sky-600 text-white shadow-md transition-all";
+        btnHd.className = "px-6 py-2.5 rounded-2xl font-bold text-sm bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all";
+        inputsDp.classList.remove('hidden');
+        inputsDp.classList.add('grid');
+        inputsHd.classList.add('hidden');
+        inputsHd.classList.remove('grid');
+        formulaText.textContent = "Volumen Total Drenado (mL) - Volumen Total Infundido (mL)";
+      }
+      calcularTodo();
+    }
+
+    function calcularTodo() {
+      let ufTotal = 0;
+
+      if (currentMode === 'hd') {
+        const pesoPre = parseFloat(document.getElementById('peso-pre').value) || 0;
+        const pesoPost = parseFloat(document.getElementById('peso-post').value) || 0;
+        const ingresosIv = parseFloat(document.getElementById('ingresos-iv').value) || 0;
+
+        if (pesoPre > 0 && pesoPost > 0) {
+          ufTotal = Math.round(((pesoPre - pesoPost) * 1000) + ingresosIv);
+        }
+      } else {
+        const infundido = parseFloat(document.getElementById('vol-infundido').value) || 0;
+        const drenado = parseFloat(document.getElementById('vol-drenado').value) || 0;
+
+        if (infundido > 0 || drenado > 0) {
+          ufTotal = Math.round(drenado - infundido);
+        }
+      }
+
+      // Mostrar UF Total
+      document.getElementById('res-uf').textContent = ufTotal.toLocaleString('es-MX');
+      const ufInterp = document.getElementById('uf-interpretacion');
+      
+      if (ufTotal > 0) {
+        ufInterp.textContent = `Balance negativo efectivo: se extrajeron ${ufTotal} mL de líquido del paciente.`;
+        ufInterp.className = "text-xs text-sky-800 font-semibold";
+      } else if (ufTotal < 0) {
+        ufInterp.textContent = `Balance positivo (retención de ${Math.abs(ufTotal)} mL). Valorar ajuste de prescripción.`;
+        ufInterp.className = "text-xs text-rose-700 font-semibold";
+      } else {
+        ufInterp.textContent = "Ingresa los datos de la sesión para calcular la UF Total extraída.";
+        ufInterp.className = "text-xs text-slate-600";
+      }
+
+      // Calcular Fórmula 2 (Ingesta de líquidos)
+      const orina24 = parseFloat(document.getElementById('orina-24').value) || 0;
+      const perdidasBase = parseFloat(document.getElementById('perdidas-base').value) || 0;
+
+      // Suma directa solicitada: UF Total + Orina 24 hrs
+      const sumaDirecta = Math.max(0, ufTotal + orina24);
+      document.getElementById('res-suma-directa').textContent = sumaDirecta.toLocaleString('es-MX');
+
+      // Cálculo clínico estándar para 24h (Orina + pérdidas insensibles)
+      const ingestaClinica = orina24 + perdidasBase;
+      document.getElementById('res-ingesta-clinica').textContent = `${ingestaClinica.toLocaleString('es-MX')} mL / día`;
+    }
+
+    function limpiarCampos() {
+      document.getElementById('peso-pre').value = '';
+      document.getElementById('peso-post').value = '';
+      document.getElementById('ingresos-iv').value = '0';
+      document.getElementById('vol-infundido').value = '';
+      document.getElementById('vol-drenado').value = '';
+      document.getElementById('orina-24').value = '';
+      document.getElementById('perdidas-base').value = '500';
+      calcularTodo();
+    }
+  </script>
 </body>
 </html>
