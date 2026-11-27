@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d2340">
+  <meta name="description" content="Galería de actividades interactivas creadas por estudiantes de Enfermería UO.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./estilos.css">
+  <link rel="stylesheet" href="./galeria.css">
+  <script src="./galeria.js" defer></script>
+  <title>Galería interactiva | Enfermería UO</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="institutional-bar"><div class="container institutional-bar__inner">
+      <p>Formación con conocimiento, ética y vocación de servicio</p>
+      <a href="./index.html">Licenciatura en Enfermería · Universidad de Oriente</a>
+    </div></div>
+    <div class="container masthead">
+      <a class="brand" href="./index.html" aria-label="Ir al inicio">
+        <span class="brand__logos">
+          <span class="logo-slot logo-slot--university"><img src="./img/logo-uo.png" alt="Logo Universidad de Oriente"></span>
+          <span class="brand__divider" aria-hidden="true"></span>
+          <span class="logo-slot logo-slot--nursing"><img src="./img/logo-enfermeria.png" alt="Logo Enfermería"></span>
+        </span>
+        <span class="brand__copy"><strong>Universidad de Oriente</strong><span>Licenciatura en Enfermería</span></span>
+      </a>
+      <div class="header-actions">
+        <a class="button button--subtle header-quick-link" href="./actividades-interactivas/README.md">Cómo participar</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="primaryNavigation" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+    <nav class="primary-nav" id="primaryNavigation" aria-label="Navegación principal"><div class="container primary-nav__inner">
+      <a href="./index.html">Inicio</a><a href="./asignaturas.html">Asignaturas</a><a href="./fundamentos.html">Fundamentos</a>
+      <a href="./procedimientos.html">Procedimientos</a><a href="./materiales.html">Material</a><a href="./evaluaciones.html">Evaluaciones</a>
+      <a href="./recursos.html">Recursos</a><a href="./galeria.html" class="is-current">Galería interactiva</a><a href="./simulador.html">Simulador</a>
+    </div></nav>
+  </header>
+
+  <main>
+    <section class="gallery-hero">
+      <div class="container gallery-hero__inner">
+        <p class="eyebrow">Aprendizaje creado por estudiantes</p>
+        <h1>Galería de actividades interactivas</h1>
+        <p>Explora, practica y aprende con las actividades desarrolladas por la comunidad estudiantil de Enfermería UO mediante HTML, CSS y JavaScript.</p>
+        <div class="gallery-hero__actions">
+          <a class="button button--primary" href="./actividades-interactivas/README.md">Consulta cómo publicar tu actividad</a>
+          <span class="gallery-count" id="galleryCount">Cargando actividades…</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="container gallery-content" aria-labelledby="activitiesTitle">
+      <div class="section-heading section-heading--row">
+        <div><p class="eyebrow">Colección estudiantil</p><h2 id="activitiesTitle">Actividades disponibles</h2></div>
+        <label class="gallery-search">Buscar actividad
+          <input id="activitySearch" type="search" placeholder="Ej. signos vitales" autocomplete="off">
+        </label>
+      </div>
+      <div class="gallery-grid" id="activityGrid" aria-live="polite">
+        <p class="gallery-empty">Cargando la colección…</p>
+      </div>
+      <p class="gallery-note">Las actividades son recursos académicos elaborados por estudiantes. Verifica sus fuentes y utiliza siempre los protocolos y la orientación docente vigentes.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="container site-footer__main">
+    <a class="brand brand--footer" href="./index.html"><img src="./img/logo-uo.png" alt="Logo Universidad de Oriente"><span class="brand__copy"><strong>Universidad de Oriente</strong><span>Licenciatura en Enfermería</span></span></a>
+    <p>Galería de actividades interactivas</p><div class="site-footer__links"><a href="./index.html">Inicio</a><a href="./actividades-interactivas/README.md">Participar</a></div>
+  </div><div class="container site-footer__legal"><span>Contenido educativo de apoyo. Consulta la guía docente y los protocolos institucionales vigentes.</span><span>Diseño y desarrollo: Mtro. Erik Rivera Timal</span></div></footer>
+</body>
+</html>
