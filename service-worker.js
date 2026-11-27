@@ -1,4 +1,4 @@
-const CACHE_NAME = 'uo-enfermeria-v9';
+const CACHE_NAME = 'uo-enfermeria-v10';
 const APP_FILES = [
   './',
   './index.html',
