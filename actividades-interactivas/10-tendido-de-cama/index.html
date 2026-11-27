@@ -22,3 +22,202 @@
   </main>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Misión Enfermería: El reto de los cuidados</title>
+  <meta name="description" content="Videojuego educativo de Fundamentos de Enfermería: vías de administración de medicamentos y tendido de cama hospitalaria." />
+  <meta name="theme-color" content="#0b2a5b" />
+  <meta property="og:title" content="Misión Enfermería: El reto de los cuidados" />
+  <meta property="og:type" content="website" />
+  <meta property="og:description" content="Juega y aprende Fundamentos de Enfermería: vías de administración y tendido de cama." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="bg-deco" aria-hidden="true">
+    <span>✚</span><span>💊</span><span>✚</span><span>🩺</span><span>✚</span><span>💉</span><span>✚</span><span>🛏️</span>
+  </div>
+
+  <button id="soundBtn" class="sound-btn" aria-label="Activar o desactivar sonido">🔊</button>
+
+  <!-- PANTALLA DE INICIO -->
+  <section id="screen-start" class="screen active">
+    <div class="start-wrap">
+      <div class="start-badge">Fundamentos de Enfermería</div>
+      <h1 class="title">
+        <span class="t1">Misión</span>
+        <span class="t2">Enfermería</span>
+        <span class="t3">El reto de los cuidados</span>
+      </h1>
+      <div class="start-hero">
+        <div class="hero-nurse bob" id="startNurse"></div>
+        <div class="bubble">¡Hola! Soy <b>Sofi</b>, estudiante de enfermería. ¿Me ayudas a superar mis prácticas en el hospital? 🏥</div>
+      </div>
+      <label class="name-field">
+        <span>Tu nombre de enfermero(a):</span>
+        <input id="playerName" type="text" maxlength="24" placeholder="Escribe tu nombre" autocomplete="off" />
+      </label>
+      <button id="btnStart" class="btn btn-primary btn-xl pulse">▶ Comenzar misión</button>
+      <ul class="rules">
+        <li>❤️ 3 vidas por nivel</li>
+        <li>⭐ +10 puntos por acierto</li>
+        <li>🔥 Bono por racha</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- MAPA DE MUNDOS -->
+  <section id="screen-map" class="screen">
+    <header class="topbar">
+      <div class="brand">✚ Misión Enfermería</div>
+      <div class="chip">⭐ <span id="mapScore">0</span> pts</div>
+    </header>
+    <div class="map-guide">
+      <div class="mini-nurse" id="mapNurse"></div>
+      <div class="bubble" id="mapBubble"></div>
+    </div>
+    <div class="worlds">
+      <article class="world w1" data-level="m1">
+        <div class="world-num">MUNDO 1</div>
+        <div class="world-icon">💉</div>
+        <h2>Vías de administración de medicamentos</h2>
+        <p>12 vías: oral, sublingual, tópica, oftálmica, ótica, nasal, rectal, vaginal, intradérmica, subcutánea, intramuscular e intravenosa.</p>
+        <div class="world-stars" data-stars="m1"></div>
+        <div class="world-actions">
+          <button class="btn btn-ghost" data-study="m1">📖 Repasar</button>
+          <button class="btn btn-primary" data-play="m1">Jugar ▶</button>
+        </div>
+      </article>
+      <article class="world w2" data-level="m2">
+        <div class="world-num">MUNDO 2</div>
+        <div class="world-icon">🛏️</div>
+        <h2>Tendido de cama hospitalaria</h2>
+        <p>Cama cerrada, abierta, ocupada y postoperatoria: pasos, finalidad y materiales.</p>
+        <div class="world-stars" data-stars="m2"></div>
+        <div class="world-actions">
+          <button class="btn btn-ghost" data-study="m2">📖 Repasar</button>
+          <button class="btn btn-primary" data-play="m2">Jugar ▶</button>
+        </div>
+      </article>
+      <article class="world w3 locked" data-level="final" id="finalCard">
+        <div class="world-num">JEFE FINAL</div>
+        <div class="world-icon">🏆</div>
+        <h2>Examen final</h2>
+        <p>Combina los dos temas. Se desbloquea al superar los mundos 1 y 2.</p>
+        <div class="world-stars" data-stars="final"></div>
+        <div class="world-actions">
+          <button class="btn btn-gold" data-play="final" id="btnFinal" disabled>🔒 Bloqueado</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- REPASO -->
+  <section id="screen-study" class="screen">
+    <header class="topbar">
+      <button class="btn btn-small btn-ghost-light" data-go="map">← Mapa</button>
+      <div class="brand" id="studyTitle">Repaso</div>
+      <span></span>
+    </header>
+    <p class="study-intro">Toca una tarjeta para darle la vuelta y ver la explicación.</p>
+    <div class="study-grid" id="studyGrid"></div>
+    <div class="center-row"><button class="btn btn-primary btn-xl" id="studyPlay">¡Estoy listo(a)! Jugar ▶</button></div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="screen-play" class="screen">
+    <header class="hud">
+      <button class="btn btn-small btn-ghost-light" id="btnQuit" aria-label="Salir al mapa">✕</button>
+      <div class="hud-title" id="hudTitle">Mundo</div>
+      <div class="hud-lives" id="hudLives"></div>
+      <div class="chip" id="hudScoreChip">⭐ <span id="hudScore">0</span></div>
+    </header>
+    <div class="progress-wrap">
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-label" id="progressLabel">1 / 10</div>
+    </div>
+    <div class="streak" id="streak"></div>
+    <main class="stage" id="stage"></main>
+
+    <div class="feedback" id="feedback" aria-live="polite">
+      <div class="fb-inner">
+        <div class="fb-nurse" id="fbNurse"></div>
+        <div class="fb-body">
+          <h3 id="fbTitle">¡Correcto!</h3>
+          <p class="fb-correct" id="fbCorrect"></p>
+          <p id="fbText"></p>
+          <button class="btn btn-primary" id="fbNext">Continuar ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NIVEL SUPERADO -->
+  <section id="screen-levelup" class="screen">
+    <div class="result-card pop">
+      <div class="result-stars" id="luStars"></div>
+      <h2 class="result-title">¡Nivel superado!</h2>
+      <p id="luText"></p>
+      <div class="result-stats" id="luStats"></div>
+      <div class="hero-nurse bob small" id="luNurse"></div>
+      <button class="btn btn-primary btn-xl" id="luNext">Continuar ▶</button>
+    </div>
+  </section>
+
+  <!-- SIN VIDAS -->
+  <section id="screen-gameover" class="screen">
+    <div class="result-card pop">
+      <div class="big-emoji">💔</div>
+      <h2 class="result-title red">¡Te quedaste sin vidas!</h2>
+      <p>No te preocupes: equivocarse también es aprender. Repasa el tema y vuelve a intentarlo.</p>
+      <div class="hero-nurse small" id="goNurse"></div>
+      <div class="center-row">
+        <button class="btn btn-ghost" id="goStudy">📖 Repasar</button>
+        <button class="btn btn-primary" id="goRetry">🔄 Reintentar</button>
+      </div>
+      <button class="btn btn-link" data-go="map">Volver al mapa</button>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="screen-final" class="screen">
+    <div class="result-card final pop">
+      <div class="trophy">🏆</div>
+      <h2 class="result-title">¡Felicidades, misión completada!</h2>
+      <p class="final-name" id="finalName"></p>
+      <div class="grade-ring" id="gradeRing">
+        <div class="grade-inner"><span id="finalGrade">10</span><small>calificación</small></div>
+      </div>
+      <p class="final-msg" id="finalMsg"></p>
+      <div class="result-stats" id="finalStats"></div>
+      <div class="center-row">
+        <button class="btn btn-ghost" data-go="map">🗺️ Ver mapa</button>
+        <button class="btn btn-primary btn-xl" id="btnReplay">🔄 Volver a jugar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-card pop">
+      <p id="modalText">¿Seguro que quieres salir?</p>
+      <div class="center-row">
+        <button class="btn btn-ghost" id="modalNo">Seguir jugando</button>
+        <button class="btn btn-danger" id="modalYes">Salir</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
