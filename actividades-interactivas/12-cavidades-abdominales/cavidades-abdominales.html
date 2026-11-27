@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff0f5">
+  <title>Las 9 regiones anatómicas del abdomen</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #49313f;
+      --muted: #795f70;
+      --pink: #d94f89;
+      --pink-dark: #a93669;
+      --rose: #fff0f5;
+      --line: #f0d7e2;
+      --white: #fff;
+      --green: #27734e;
+      --red: #a9364e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      color: var(--ink);
+      background: radial-gradient(circle at 15% 5%, #ffe1ed, transparent 32%), #fff7fa;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid #78345b; outline-offset: 3px; }
+
+    .page { width: min(1050px, 100%); margin: 0 auto; }
+    .hero, .panel {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 12px 35px #78345b12;
+    }
+
+    .hero { padding: clamp(24px, 5vw, 46px); text-align: center; }
+    .eyebrow {
+      display: inline-block;
+      padding: 7px 13px;
+      border-radius: 30px;
+      color: var(--pink-dark);
+      background: var(--rose);
+      font-size: .82rem;
+      font-weight: 750;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 15px 0 10px; color: var(--pink-dark); font-size: clamp(2rem, 5vw, 3rem); }
+    h2 { margin-top: 0; color: var(--pink-dark); }
+    p { line-height: 1.65; }
+    .hero p { max-width: 700px; margin: 0 auto; color: var(--muted); }
+    .toolbar { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+    .button {
+      min-height: 44px;
+      padding: 11px 17px;
+      border: 0;
+      border-radius: 12px;
+      color: white;
+      background: var(--pink);
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform .15s, background .15s;
+    }
+
+    .button:hover { background: var(--pink-dark); transform: translateY(-1px); }
+    .button.secondary { color: var(--pink-dark); background: var(--rose); }
+    .button.secondary:hover { background: #f9dce8; }
+    .layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; margin-top: 20px; }
+    .panel { padding: clamp(20px, 3vw, 30px); }
+    .panel h2 { margin-bottom: 8px; }
+    .hint { margin-top: 0; color: var(--muted); }
+    .diagram-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    figure {
+      margin: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff9fb;
+    }
+
+    figure svg { display: block; width: 100%; height: auto; }
+    figcaption { margin-top: 8px; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+    .organ { fill: #f7bdce; stroke: #bd6585; stroke-width: 2; }
+    .body-shape { fill: #fff0f5; stroke: #d58ba7; stroke-width: 3; }
+    .cavity { fill: #ed79a7; fill-opacity: .55; stroke: #b7346c; stroke-width: 2; }
+    .pelvis { fill: #c65e91; fill-opacity: .58; stroke: #943963; stroke-width: 2; }
+    .svg-label { fill: #57394a; font: 700 12px "Segoe UI", Arial, sans-serif; }
+    .svg-small { fill: #6a4b5c; font: 11px "Segoe UI", Arial, sans-serif; }
+    .region-selectors { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+    .region-selectors button {
+      padding: 9px 12px;
+      border: 1px solid #e8b6ca;
+      border-radius: 22px;
+      color: var(--pink-dark);
+      background: #fff7fa;
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    .region-selectors button[aria-pressed="true"] { color: #fff; background: var(--pink-dark); }
+    .region-info { margin: 14px 0 0; padding: 16px; border-radius: 14px; background: var(--rose); }
+    .region-info h3 { margin: 0 0 10px; color: var(--pink-dark); }
+    .region-info p { margin: 7px 0; }
+    .region-info strong { color: var(--pink-dark); }
+    .grid-cell { fill: #f9c4d6; stroke: #b94a76; stroke-width: 1.5; cursor: pointer; }
+    .grid-cell:nth-of-type(even) { fill: #f5aeca; }
+    .grid-cell:hover, .grid-cell:focus { fill: #e879a2; stroke: #86294f; stroke-width: 3; outline: none; }
+    .quiz { margin-top: 20px; }
+    .quiz-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .badge { padding: 8px 12px; border-radius: 20px; color: var(--pink-dark); background: var(--rose); font-weight: 700; }
+    .progress-track { height: 10px; margin: 14px 0 20px; overflow: hidden; border-radius: 9px; background: #f5e3eb; }
+    .progress { width: 0; height: 100%; background: var(--pink); transition: width .25s; }
+    #question { font-size: 1.2rem; line-height: 1.5; }
+    .answers { display: grid; gap: 9px; }
+    .answer {
+      padding: 13px 15px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background: white;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .answer:hover:not(:disabled) { border-color: var(--pink); background: #fff8fb; }
+    .answer:disabled { cursor: default; opacity: 1; }
+    .answer.correct { border-color: #83c6a2; color: var(--green); background: #edfaf2; }
+    .answer.incorrect { border-color: #e6a1ac; color: var(--red); background: #fff1f2; }
+    .feedback { min-height: 28px; margin: 13px 0; line-height: 1.55; }
+    .feedback.good { color: var(--green); }
+    .feedback.bad { color: var(--red); }
+    .quiz-actions { display: flex; gap: 10px; }
+    .quiz-actions .button { flex: 1; }
+    .hidden { display: none !important; }
+    .disclaimer { margin: 18px 4px 0; color: var(--muted); font-size: .84rem; text-align: center; }
+
+    @media (max-width: 760px) {
+      body { padding: 14px; }
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .diagram-wrap { grid-template-columns: 1fr; }
+      .quiz-actions { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <span class="eyebrow">Aprende explorando</span>
+      <h1>Las 9 regiones anatómicas del abdomen</h1>
+      <p>Explora el mapa del abdomen, descubre qué órganos se proyectan en cada región y pon a prueba lo aprendido con un reto interactivo.</p>
+      <div class="toolbar">
+        <button class="button" id="musicButton" type="button" aria-pressed="false">♫ Activar música</button>
+        <button class="button secondary" id="soundButton" type="button" aria-label="Cambiar volumen de la música" disabled>Volumen: 35%</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="diagramTitle">
+        <h2 id="diagramTitle">Imágenes de referencia</h2>
+        <p class="hint">Las dos líneas medioclaviculares y los planos subcostal e intertubercular forman la división clásica en nueve regiones. Selecciona una celda o un botón.</p>
+        <div class="diagram-wrap">
+          <figure>
+            <svg viewBox="0 0 300 260" role="img" aria-labelledby="frontTitle frontDesc">
+              <title id="frontTitle">Mapa interactivo de las nueve regiones abdominales</title>
+              <desc id="frontDesc">Vista frontal con las nueve regiones: hipocondrios, epigastrio, flancos, mesogastrio y fosas ilíacas con hipogastrio.</desc>
+              <path class="body-shape" d="M37 24 Q150 4 263 24 L273 45 L263 226 Q150 250 37 226 L27 45 Z"/>
+              <rect class="grid-cell" x="42" y="43" width="72" height="57" data-region="hipocondrio-derecho" tabindex="0" role="button" aria-label="Explorar hipocondrio derecho"/>
+              <rect class="grid-cell" x="114" y="43" width="72" height="57" data-region="epigastrio" tabindex="0" role="button" aria-label="Explorar epigastrio"/>
+              <rect class="grid-cell" x="186" y="43" width="72" height="57" data-region="hipocondrio-izquierdo" tabindex="0" role="button" aria-label="Explorar hipocondrio izquierdo"/>
+              <rect class="grid-cell" x="42" y="100" width="72" height="57" data-region="flanco-derecho" tabindex="0" role="button" aria-label="Explorar flanco derecho"/>
+              <rect class="grid-cell" x="114" y="100" width="72" height="57" data-region="mesogastrio" tabindex="0" role="button" aria-label="Explorar mesogastrio"/>
+              <rect class="grid-cell" x="186" y="100" width="72" height="57" data-region="flanco-izquierdo" tabindex="0" role="button" aria-label="Explorar flanco izquierdo"/>
+              <rect class="grid-cell" x="42" y="157" width="72" height="57" data-region="fosa-iliaca-derecha" tabindex="0" role="button" aria-label="Explorar fosa ilíaca derecha"/>
+              <rect class="grid-cell" x="114" y="157" width="72" height="57" data-region="hipogastrio" tabindex="0" role="button" aria-label="Explorar hipogastrio"/>
+              <rect class="grid-cell" x="186" y="157" width="72" height="57" data-region="fosa-iliaca-izquierda" tabindex="0" role="button" aria-label="Explorar fosa ilíaca izquierda"/>
+              <g class="svg-label" text-anchor="middle" pointer-events="none">
+                <text x="78" y="68"><tspan x="78">Hipocondrio</tspan><tspan x="78" dy="13">derecho</tspan></text>
+                <text x="150" y="75">Epigastrio</text>
+                <text x="222" y="68"><tspan x="222">Hipocondrio</tspan><tspan x="222" dy="13">izquierdo</tspan></text>
+                <text x="78" y="125">Flanco<tspan x="78" dy="13">derecho</tspan></text>
+                <text x="150" y="132">Mesogastrio</text>
+                <text x="222" y="125">Flanco<tspan x="222" dy="13">izquierdo</tspan></text>
+                <text x="78" y="181"><tspan x="78">Fosa ilíaca</tspan><tspan x="78" dy="13">derecha</tspan></text>
+                <text x="150" y="182">Hipogastrio</text>
+                <text x="222" y="181"><tspan x="222">Fosa ilíaca</tspan><tspan x="222" dy="13">izquierda</tspan></text>
+              </g>
+            </svg>
+            <figcaption>Mapa anterior del abdomen: la derecha anatómica corresponde a la izquierda de la imagen.</figcaption>
+          </figure>
+
+          <figure>
+            <svg viewBox="0 0 300 260" role="img" aria-labelledby="sideTitle sideDesc">
+              <title id="sideTitle">Líneas de referencia para dividir el abdomen</title>
+              <desc id="sideDesc">Dos líneas verticales medioclaviculares y dos líneas horizontales, subcostal e intertubercular, delimitan las nueve regiones.</desc>
+              <path class="body-shape" d="M48 30 Q150 8 252 30 L263 48 L253 225 Q150 247 47 225 L37 48 Z"/>
+              <rect x="53" y="50" width="194" height="159" rx="8" fill="#fff8fb" stroke="#d58ba7" stroke-width="2"/>
+              <line x1="117.7" y1="50" x2="117.7" y2="209" stroke="#c64c7d" stroke-width="3"/>
+              <line x1="182.3" y1="50" x2="182.3" y2="209" stroke="#c64c7d" stroke-width="3"/>
+              <line x1="53" y1="103" x2="247" y2="103" stroke="#a93669" stroke-width="3"/>
+              <line x1="53" y1="156" x2="247" y2="156" stroke="#a93669" stroke-width="3"/>
+              <text class="svg-label" x="150" y="75" text-anchor="middle">Línea subcostal</text>
+              <text class="svg-label" x="150" y="201" text-anchor="middle">Línea intertubercular</text>
+              <text class="svg-small" x="83" y="124" text-anchor="middle" transform="rotate(-90 83 124)">Medioclavicular</text>
+              <text class="svg-small" x="217" y="124" text-anchor="middle" transform="rotate(-90 217 124)">Medioclavicular</text>
+            </svg>
+            <figcaption>Las líneas verticales bajan desde el punto medio de cada clavícula; las horizontales pasan bajo las costillas y cerca de las crestas ilíacas.</figcaption>
+          </figure>
+        </div>
+
+        <div class="region-selectors" aria-label="Selecciona una región del abdomen">
+          <button type="button" data-select="hipocondrio-derecho" aria-pressed="true">Hipocondrio derecho</button>
+          <button type="button" data-select="epigastrio" aria-pressed="false">Epigastrio</button>
+          <button type="button" data-select="hipocondrio-izquierdo" aria-pressed="false">Hipocondrio izquierdo</button>
+          <button type="button" data-select="flanco-derecho" aria-pressed="false">Flanco derecho</button>
+          <button type="button" data-select="mesogastrio" aria-pressed="false">Mesogastrio</button>
+          <button type="button" data-select="flanco-izquierdo" aria-pressed="false">Flanco izquierdo</button>
+          <button type="button" data-select="fosa-iliaca-derecha" aria-pressed="false">Fosa ilíaca derecha</button>
+          <button type="button" data-select="hipogastrio" aria-pressed="false">Hipogastrio</button>
+          <button type="button" data-select="fosa-iliaca-izquierda" aria-pressed="false">Fosa ilíaca izquierda</button>
+        </div>
+        <div class="region-info" aria-live="polite">
+          <h3 id="regionName">Hipocondrio derecho</h3>
+          <p><strong>Ubicación:</strong> <span id="regionLocation"></span></p>
+          <p><strong>Órganos:</strong> <span id="regionOrgans"></span></p>
+          <p><strong>Importancia clínica:</strong> <span id="regionClinical"></span></p>
+        </div>
+      </section>
+
+      <section class="panel quiz" aria-labelledby="quizTitle">
+        <div class="quiz-top">
+          <h2 id="quizTitle">Reto rápido</h2>
+          <span class="badge" id="score">Puntos: 0</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Progreso del cuestionario" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress" id="progress"></div>
+        </div>
+        <p class="hint" id="questionCount">Pregunta 1 de 5</p>
+        <h3 id="question"></h3>
+        <div class="answers" id="answers"></div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+        <div class="quiz-actions">
+          <button class="button hidden" id="nextButton" type="button">Siguiente pregunta →</button>
+          <button class="button secondary hidden" id="restartButton" type="button">Volver a intentarlo</button>
+        </div>
+      </section>
+    </div>
+    <p class="disclaimer">Material educativo con ilustraciones esquemáticas, no a escala. No sustituye la formación ni la valoración de profesionales de salud.</p>
+  </main>
+
+  <script>
+    const regions = {
+      "hipocondrio-derecho": {
+        name: "Hipocondrio derecho",
+        location: "Parte superior derecha del abdomen, debajo de las costillas.",
+        organs: "Hígado (principalmente lóbulo derecho), vesícula biliar, flexura hepática y parte del colon ascendente, duodeno, polo superior del riñón y suprarrenal derechos.",
+        clinical: "El dolor puede relacionarse con colecistitis, cálculos biliares, hepatitis o alteraciones hepáticas."
+      },
+      epigastrio: {
+        name: "Epigastrio",
+        location: "Parte superior y central, entre ambos hipocondrios.",
+        organs: "Estómago, parte del lóbulo izquierdo del hígado, cuerpo del páncreas, duodeno, esófago abdominal y grandes vasos como la aorta.",
+        clinical: "El dolor puede relacionarse con gastritis, úlcera péptica, pancreatitis o reflujo gastroesofágico."
+      },
+      "hipocondrio-izquierdo": {
+        name: "Hipocondrio izquierdo",
+        location: "Parte superior izquierda del abdomen, debajo de las costillas.",
+        organs: "Bazo, fondo y parte del cuerpo del estómago, cola del páncreas, flexura esplénica, parte del colon transverso y polo superior del riñón y suprarrenal izquierdos.",
+        clinical: "El dolor puede relacionarse con enfermedades del bazo, pancreatitis o alteraciones gástricas."
+      },
+      "flanco-derecho": {
+        name: "Flanco derecho (región lumbar derecha)",
+        location: "Parte media derecha del abdomen.",
+        organs: "Porción media del riñón derecho, colon ascendente, asas del intestino delgado y uréter derecho.",
+        clinical: "El dolor puede relacionarse con cólico renal, infecciones urinarias o alteraciones del colon."
+      },
+      mesogastrio: {
+        name: "Mesogastrio",
+        location: "Parte central del abdomen, alrededor del ombligo.",
+        organs: "Asas del yeyuno y del íleon, parte del duodeno, colon transverso, parte del páncreas y aorta abdominal.",
+        clinical: "El dolor puede aparecer en gastroenteritis, obstrucción intestinal o al inicio de una apendicitis."
+      },
+      "flanco-izquierdo": {
+        name: "Flanco izquierdo (región lumbar izquierda)",
+        location: "Parte media izquierda del abdomen.",
+        organs: "Porción media del riñón izquierdo, colon descendente, asas del intestino delgado y uréter izquierdo.",
+        clinical: "El dolor puede relacionarse con cólico renal, infecciones urinarias, estreñimiento o diverticulitis."
+      },
+      "fosa-iliaca-derecha": {
+        name: "Fosa ilíaca derecha (región inguinal derecha)",
+        location: "Parte inferior derecha del abdomen.",
+        organs: "Ciego, apéndice vermiforme, íleon terminal, uréter distal y, según la anatomía individual, ovario y trompa uterina o estructuras del conducto inguinal.",
+        clinical: "Es una región importante en la valoración de apendicitis. El punto de McBurney es una referencia clínica situada en esta región."
+      },
+      hipogastrio: {
+        name: "Hipogastrio (región púbica)",
+        location: "Parte inferior central del abdomen, por encima del pubis.",
+        organs: "Vejiga cuando está llena, útero, parte del intestino delgado, colon sigmoide y recto superior; la próstata está por debajo de la vejiga en la pelvis.",
+        clinical: "El dolor puede relacionarse con infecciones o retención urinaria, alteraciones uterinas o problemas intestinales."
+      },
+      "fosa-iliaca-izquierda": {
+        name: "Fosa ilíaca izquierda (región inguinal izquierda)",
+        location: "Parte inferior izquierda del abdomen.",
+        organs: "Colon sigmoide, porción inferior del colon descendente, asas del intestino delgado, uréter distal y, según la anatomía individual, ovario y trompa uterina o estructuras del conducto inguinal.",
+        clinical: "El dolor puede relacionarse con diverticulitis, estreñimiento, alteraciones intestinales o problemas ginecológicos."
+      }
+    };
+
+    const questions = [
+      { text: "¿Qué región se encuentra en la parte superior central, entre ambos hipocondrios?", options: ["Epigastrio", "Hipogastrio", "Mesogastrio"], answer: 0, explanation: "El epigastrio es la región superior central del abdomen." },
+      { text: "¿En cuál región se localiza el apéndice y se encuentra el punto de McBurney?", options: ["Fosa ilíaca izquierda", "Fosa ilíaca derecha", "Hipocondrio derecho"], answer: 1, explanation: "El apéndice se proyecta en la fosa ilíaca derecha; el punto de McBurney es una referencia clínica de esta zona." },
+      { text: "¿Cómo se llama la región central que rodea el ombligo?", options: ["Flanco", "Epigastrio", "Mesogastrio"], answer: 2, explanation: "El mesogastrio es la región central del abdomen alrededor del ombligo." },
+      { text: "¿Qué dos líneas horizontales completan la división clásica en nueve regiones?", options: ["Subcostal e intertubercular", "Medioclaviculares y axilares", "Esternal y púbica"], answer: 0, explanation: "La línea subcostal pasa bajo las costillas y la intertubercular se traza cerca de las crestas ilíacas." },
+      { text: "¿Qué órgano se asocia principalmente con el hipocondrio izquierdo?", options: ["Bazo", "Vejiga urinaria", "Apéndice"], answer: 0, explanation: "El bazo se proyecta principalmente en el hipocondrio izquierdo." },
+      { text: "¿En qué región se proyecta principalmente el estómago?", options: ["Epigastrio", "Hipogastrio", "Fosa ilíaca derecha"], answer: 0, explanation: "El estómago se proyecta principalmente en el epigastrio, aunque también puede ocupar zonas vecinas." },
+      { text: "¿Qué región está debajo de las costillas, en la parte superior derecha del abdomen?", options: ["Hipocondrio derecho", "Flanco izquierdo", "Fosa ilíaca izquierda"], answer: 0, explanation: "El hipocondrio derecho está en la parte superior derecha, bajo las costillas." },
+      { text: "¿En qué región se encuentra principalmente el colon sigmoide?", options: ["Hipocondrio derecho", "Fosa ilíaca izquierda", "Epigastrio"], answer: 1, explanation: "El colon sigmoide se proyecta principalmente en la fosa ilíaca izquierda y puede extenderse al hipogastrio." },
+      { text: "¿Desde dónde descienden las dos líneas medioclaviculares?", options: ["Desde el punto medio de cada clavícula", "Desde el ombligo", "Desde las crestas ilíacas"], answer: 0, explanation: "Las líneas medioclaviculares bajan desde el punto medio de cada clavícula." },
+      { text: "¿Qué órgano puede encontrarse en el hipogastrio cuando está lleno?", options: ["Vejiga urinaria", "Bazo", "Vesícula biliar"], answer: 0, explanation: "La vejiga urinaria llena puede proyectarse en el hipogastrio." }
+    ];
+
+    let questionIndex = 0;
+    let points = 0;
+    let answered = false;
+    let audioContext;
+    let masterGain;
+    let musicTimer;
+    let musicEnabled = false;
+    let volume = 0.035;
+    let noteIndex = 0;
+    const melody = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 392, 349.23];
+
+    function selectRegion(key) {
+      const region = regions[key];
+      if (!region) return;
+      document.getElementById("regionName").textContent = region.name;
+      document.getElementById("regionLocation").textContent = region.location;
+      document.getElementById("regionOrgans").textContent = region.organs;
+      document.getElementById("regionClinical").textContent = region.clinical;
+      document.querySelectorAll("[data-select]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.select === key));
+      });
+    }
+
+    document.querySelectorAll("[data-select]").forEach((button) => {
+      button.addEventListener("click", () => selectRegion(button.dataset.select));
+    });
+
+    document.querySelectorAll("[data-region]").forEach((region) => {
+      region.addEventListener("click", () => selectRegion(region.dataset.region));
+      region.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectRegion(region.dataset.region);
+        }
+      });
+    });
+
+    function renderQuestion() {
+      const question = questions[questionIndex];
+      answered = false;
+      document.getElementById("questionCount").textContent = `Pregunta ${questionIndex + 1} de ${questions.length}`;
+      document.getElementById("question").textContent = question.text;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("nextButton").classList.add("hidden");
+      document.getElementById("restartButton").classList.add("hidden");
+      const answerList = document.getElementById("answers");
+      answerList.replaceChildren();
+
+      question.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.textContent = option;
+        button.addEventListener("click", () => chooseAnswer(index));
+        answerList.appendChild(button);
+      });
+      updateProgress();
+    }
+
+    function chooseAnswer(selected) {
+      if (answered) return;
+      answered = true;
+      const question = questions[questionIndex];
+      const correct = selected === question.answer;
+      document.querySelectorAll(".answer").forEach((button, index) => {
+        button.disabled = true;
+        if (index === question.answer) button.classList.add("correct");
+        if (index === selected && !correct) button.classList.add("incorrect");
+      });
+      const feedback = document.getElementById("feedback");
+      feedback.className = `feedback ${correct ? "good" : "bad"}`;
+      feedback.textContent = `${correct ? "¡Correcto! +10 puntos. " : "No es esa. "} ${question.explanation}`;
+      if (correct) points += 10;
+      document.getElementById("score").textContent = `Puntos: ${points}`;
+      if (questionIndex < questions.length - 1) {
+        document.getElementById("nextButton").classList.remove("hidden");
+      } else {
+        feedback.textContent += ` Resultado final: ${points} de ${questions.length * 10} puntos.`;
+        document.getElementById("restartButton").classList.remove("hidden");
+      }
+    }
+
+    function updateProgress() {
+      const percent = Math.round((questionIndex / questions.length) * 100);
+      document.getElementById("progress").style.width = `${percent}%`;
+      document.querySelector('[role="progressbar"]').setAttribute("aria-valuenow", String(percent));
+    }
+
+    document.getElementById("nextButton").addEventListener("click", () => {
+      questionIndex += 1;
+      selectRegion("hipocondrio-derecho");
+      renderQuestion();
+    });
+
+    document.getElementById("restartButton").addEventListener("click", () => {
+      questionIndex = 0;
+      points = 0;
+      document.getElementById("score").textContent = "Puntos: 0";
+      renderQuestion();
+    });
+
+    function playNote() {
+      if (!audioContext || !masterGain || !musicEnabled) return;
+      const oscillator = audioContext.createOscillator();
+      const noteGain = audioContext.createGain();
+      const now = audioContext.currentTime;
+      oscillator.type = "sine";
+      oscillator.frequency.value = melody[noteIndex % melody.length];
+      noteGain.gain.setValueAtTime(0.001, now);
+      noteGain.gain.exponentialRampToValueAtTime(0.12, now + 0.04);
+      noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      oscillator.connect(noteGain);
+      noteGain.connect(masterGain);
+      oscillator.start(now);
+      oscillator.stop(now + 0.45);
+      noteIndex += 1;
+    }
+
+    document.getElementById("musicButton").addEventListener("click", async (event) => {
+      if (!musicEnabled) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+          event.currentTarget.textContent = "Audio no disponible en este navegador";
+          event.currentTarget.disabled = true;
+          return;
+        }
+        audioContext = audioContext || new AudioContextClass();
+        await audioContext.resume();
+        masterGain = masterGain || audioContext.createGain();
+        masterGain.gain.value = volume;
+        masterGain.connect(audioContext.destination);
+        musicEnabled = true;
+        playNote();
+        musicTimer = window.setInterval(playNote, 480);
+        event.currentTarget.textContent = "♫ Apagar música";
+        event.currentTarget.setAttribute("aria-pressed", "true");
+        document.getElementById("soundButton").disabled = false;
+      } else {
+        musicEnabled = false;
+        window.clearInterval(musicTimer);
+        masterGain.gain.value = 0;
+        event.currentTarget.textContent = "♫ Activar música";
+        event.currentTarget.setAttribute("aria-pressed", "false");
+      }
+    });
+
+    document.getElementById("soundButton").addEventListener("click", (event) => {
+      volume = volume >= 0.07 ? 0.015 : volume + 0.02;
+      if (masterGain && musicEnabled) masterGain.gain.value = volume;
+      event.currentTarget.textContent = `Volumen: ${Math.round(volume * 1000)}%`;
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
