@@ -66,6 +66,14 @@
     </section>
   </main>
 
+  <section class="activity-viewer" id="activityViewer" hidden role="dialog" aria-modal="true" aria-labelledby="activityViewerTitle">
+    <div class="activity-viewer__bar">
+      <h2 class="activity-viewer__title" id="activityViewerTitle">Actividad interactiva</h2>
+      <button class="activity-viewer__close" type="button" data-close-viewer aria-label="Cerrar actividad">×</button>
+    </div>
+    <iframe class="activity-viewer__frame" id="activityFrame" title="Actividad interactiva seleccionada" sandbox="allow-scripts allow-forms allow-modals allow-popups" src="about:blank"></iframe>
+  </section>
+
   <footer class="site-footer"><div class="container site-footer__main">
     <a class="brand brand--footer" href="./index.html"><img src="./img/logo-uo.png" alt="Logo Universidad de Oriente"><span class="brand__copy"><strong>Universidad de Oriente</strong><span>Licenciatura en Enfermería</span></span></a>
     <p>Galería de actividades interactivas</p><div class="site-footer__links"><a href="./index.html">Inicio</a><a href="./actividades-interactivas/README.md">Participar</a></div>
