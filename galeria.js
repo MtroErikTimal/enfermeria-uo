@@ -83,7 +83,7 @@
         typeof item.descripcion === "string" &&
         typeof item.ruta === "string" &&
         item.ruta.startsWith("./actividades-interactivas/") &&
-        /\\.html$/i.test(item.ruta)
+        /\.html$/i.test(item.ruta)
       ) : [];
       render();
     })
