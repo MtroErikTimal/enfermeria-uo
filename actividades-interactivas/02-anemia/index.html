@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz sobre la Anemia</title>
+  <style>
+    :root {
+      --bg1: #ffffff;
+      --bg2: #fff0f1;
+      --card: #ffffff;
+      --rose: #d9152e;
+      --rose-dark: #9f1024;
+      --rose-soft: #fde2e5;
+      --green: #2e9b66;
+      --green-soft: #dff5ea;
+      --red: #e85959;
+      --red-soft: #ffe1e1;
+      --text: #351116;
+      --muted: #75565a;
+      --shadow: 0 18px 40px rgba(159, 16, 36, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, var(--bg2), var(--bg1));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      color: var(--text);
+    }
+
+    .contenedor {
+      width: min(980px, 100%);
+      background: var(--card);
+      border: 1px solid rgba(214, 40, 57, 0.08);
+      backdrop-filter: blur(4px);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .contenido {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      padding: 18px 26px 26px;
+    }
+
+    .lateral {
+      display: flex;
+      justify-content: center;
+      padding: 6px 12px 14px;
+      border-bottom: 1px solid rgba(217, 21, 46, 0.14);
+    }
+
+    .principal {
+      min-width: 0;
+      padding: 18px 12px 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 18px 26px;
+      border-bottom: 1px solid rgba(214, 40, 57, 0.1);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .music-toggle {
+      border: 1px solid rgba(214, 40, 57, 0.18);
+      border-radius: 999px;
+      padding: 9px 13px;
+      background: #fff;
+      color: var(--rose-dark);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .music-toggle[aria-pressed="true"] {
+      background: var(--rose-dark);
+      color: #fff;
+    }
+
+    .mascota-panel {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      width: min(100%, 560px);
+      min-height: 250px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .mascota-copy {
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+    }
+
+    .mascota-nombre {
+      margin: 0;
+      color: var(--rose-dark);
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .mascota-svg {
+      width: clamp(170px, 18vw, 230px);
+      height: auto;
+      flex: 0 0 auto;
+      transform-origin: center bottom;
+      animation: mascotaFlotar 2s ease-in-out infinite;
+    }
+
+    .outfit-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .outfit-btn {
+      border: 1px solid var(--rose-soft);
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--rose-dark);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .outfit-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .outfit-btn[aria-pressed="true"] {
+      background: var(--rose-dark);
+      color: #fff;
+    }
+
+    .outfit-layer {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .mascota-svg.outfit-bata .outfit-layer.bata,
+    .mascota-svg.outfit-capa .outfit-layer.capa,
+    .mascota-svg.outfit-lazo .outfit-layer.lazo {
+      opacity: 1;
+    }
+
+    #mascotaMensaje {
+      margin: 0;
+      padding: 12px 16px;
+      border: 1px solid var(--rose-soft);
+      border-radius: 16px;
+      background: #fff5f6;
+      color: var(--rose-dark);
+      font-size: clamp(1rem, 1.4vw, 1.2rem);
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .mascota-ojo-feliz,
+    .mascota-ojo-preocupado,
+    .mascota-boca-feliz,
+    .mascota-boca-triste {
+      opacity: 0;
+    }
+
+    .mascota-ojo-base {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mascotaParpadeo 4s ease-in-out infinite;
+    }
+
+    .mascota-panel.acierto .mascota-ojo-base,
+    .mascota-panel.error .mascota-ojo-base,
+    .mascota-panel.acierto .mascota-boca-base,
+    .mascota-panel.error .mascota-boca-base {
+      opacity: 0;
+    }
+
+    .mascota-panel.acierto .mascota-ojo-feliz,
+    .mascota-panel.acierto .mascota-boca-feliz,
+    .mascota-panel.error .mascota-ojo-preocupado,
+    .mascota-panel.error .mascota-boca-triste {
+      opacity: 1;
+    }
+
+    @keyframes mascotaParpadeo {
+      0%, 44%, 48%, 100% { transform: scaleY(1); }
+      46% { transform: scaleY(0.12); }
+    }
+
+    .mascota-panel.acierto .mascota-svg {
+      animation: mascotaFlotar 2s ease-in-out infinite, mascotaSalto 0.55s ease;
+    }
+
+    .mascota-panel.error .mascota-svg {
+      animation: mascotaFlotar 2s ease-in-out infinite, mascotaAnimo 0.45s ease;
+    }
+
+    .mascota-panel:hover .mascota-svg {
+      animation: mascotaSaludo 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes mascotaFlotar {
+      0%, 100% { transform: translateY(0) rotate(0); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+
+    @keyframes mascotaSaludo {
+      from { transform: rotate(-8deg) translateY(0); }
+      to { transform: rotate(8deg) translateY(-5px); }
+    }
+
+    @keyframes mascotaSalto {
+      50% { transform: translateY(-9px) rotate(-6deg); }
+    }
+
+    @keyframes mascotaAnimo {
+      25%, 75% { transform: rotate(-8deg); }
+      50% { transform: rotate(8deg); }
+    }
+
+    .pregunta {
+      font-size: clamp(1.55rem, 2.4vw, 2rem);
+      line-height: 1.4;
+      font-weight: 800;
+      margin: 18px 0 20px;
+      color: var(--text);
+    }
+
+    #opciones {
+      display: grid;
+      gap: 12px;
+    }
+
+    .opcion {
+      width: 100%;
+      border: 1px solid rgba(214, 40, 57, 0.12);
+      background: linear-gradient(180deg, #fff, #fff3f3);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 19px 20px;
+      text-align: left;
+      font-size: 1.2rem;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      box-shadow: 0 8px 18px rgba(160, 32, 53, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: aparecer 0.35s ease;
+    }
+
+    .opcion:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.01);
+      border-color: rgba(214, 40, 57, 0.34);
+      box-shadow: 0 12px 24px rgba(160, 32, 53, 0.08);
+    }
+
+    .opcion:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+
+    .opcion.bounce {
+      animation: bounce 0.5s ease;
+    }
+
+    @keyframes bounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.03); }
+      70% { transform: scale(0.98); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .letra {
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8d8d8;
+      color: var(--rose-dark);
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .opcion.correcta {
+      background: #fff;
+      border-color: var(--rose);
+      box-shadow: inset 6px 0 var(--rose);
+    }
+
+    .opcion.incorrecta {
+      background: var(--red-soft);
+      border-color: rgba(232, 89, 89, 0.35);
+    }
+
+    .opcion.incorrecta .letra {
+      background: rgba(232, 89, 89, 0.14);
+      color: var(--red);
+    }
+
+    .feedback-respuesta {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      top: 50%;
+      left: 50%;
+      width: min(76vw, 38vh, 320px);
+      aspect-ratio: 1;
+      margin: 0;
+      transform: translate(-50%, -50%);
+      border: 10px solid var(--rose);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.98);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: clamp(6rem, 28vw, 15rem);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--rose-dark);
+      box-shadow: 0 12px 30px rgba(159, 16, 36, 0.16);
+      pointer-events: none;
+    }
+
+    #respuestaFeedback.acierto {
+      display: flex;
+      animation: feedbackPop 0.4s ease;
+    }
+
+    #respuestaFeedback.error {
+      display: flex;
+      animation: feedbackPop 0.4s ease;
+    }
+
+    @keyframes feedbackPop {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    #explicacion {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      line-height: 1.5;
+      min-height: 58px;
+      display: none;
+      animation: aparecer 0.35s ease;
+    }
+
+    #explicacion.correcto {
+      display: block;
+      color: var(--rose-dark);
+      background: #fff;
+      border: 1px solid var(--rose-soft);
+    }
+
+    #explicacion.incorrecto {
+      display: block;
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    #siguiente, #siguienteNivel, #reiniciar {
+      display: none;
+      margin-top: 20px;
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+      color: white;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 14px 28px rgba(166, 29, 46, 0.22);
+    }
+
+    #siguiente:hover, #siguienteNivel:hover, #reiniciar:hover {
+      transform: translateY(-1px);
+    }
+
+    #final {
+      display: none;
+      padding: 30px 28px 36px;
+      text-align: center;
+    }
+
+    #final h2 {
+      margin: 0 0 10px;
+      color: var(--rose-dark);
+      font-size: clamp(1.8rem, 2vw, 2.4rem);
+    }
+
+    #resultado {
+      font-size: clamp(1.3rem, 2vw, 2rem);
+      font-weight: 800;
+      color: var(--rose-dark);
+      margin: 14px 0 10px;
+    }
+
+    #mensaje {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin: 0 0 18px;
+      line-height: 1.6;
+    }
+
+.nivel-panel {
+      padding: 26px 20px 12px;
+      display: block;
+    }
+
+    .nivel-panel h2 {
+      margin: 0 0 18px;
+      color: var(--rose-dark);
+      font-size: clamp(1.8rem, 2.5vw, 2.5rem);
+      text-align: center;
+    }
+
+    .niveles {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .nivel-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 20px 14px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: white;
+      cursor: pointer;
+      background: linear-gradient(135deg, #d62839, #a11d2e);
+      box-shadow: 0 16px 28px rgba(161, 29, 46, 0.18);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nivel-btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 18px 30px rgba(161, 29, 46, 0.22);
+    }
+
+    .nivel-btn:nth-child(2) {
+      background: linear-gradient(135deg, #ef4656, #bd142c);
+    }
+
+    .nivel-btn:nth-child(3) {
+      background: linear-gradient(135deg, #bd142c, #86101f);
+    }
+
+    .badge-level {
+      background: rgba(214, 40, 57, 0.08);
+      color: var(--rose-dark);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .final-illustration {
+      width: min(220px, 60%);
+      margin: 0 auto 18px;
+      display: block;
+    }
+
+    @media (max-width: 760px) {
+      .contenido {
+        grid-template-columns: 1fr;
+        padding: 12px 14px 18px;
+      }
+
+      .lateral {
+        border-right: none;
+        border-bottom: 1px solid rgba(217,21,46,0.14);
+        padding: 4px 4px 10px;
+      }
+
+      .principal {
+        padding: 12px 2px 0;
+      }
+
+      .mascota-panel {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        min-height: 0;
+      }
+
+      .mascota-svg {
+        width: min(52vw, 190px);
+        margin: 0 auto;
+      }
+
+      .mascota-copy {
+        width: 100%;
+        gap: 8px;
+      }
+
+      #mascotaMensaje {
+        padding: 10px 12px;
+        font-size: 0.95rem;
+      }
+
+      .question-visual {
+        height: clamp(112px, 19vh, 160px);
+        margin-bottom: 12px;
+      }
+
+      .pregunta {
+        font-size: clamp(1.35rem, 6vw, 1.8rem);
+        margin: 12px 0 14px;
+      }
+
+      .opcion {
+        padding: 14px 16px;
+        font-size: 1.05rem;
+      }
+
+      .feedback-respuesta {
+        width: min(76vw, 38vh, 280px);
+        border-width: 8px;
+      }
+
+      .niveles {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <div class="topbar">
+      <div class="badge">💉 Salud + Sabiduría</div>
+      <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" onclick="toggleMusica()">♫ Música: apagada</button>
+      <div class="score-chip" id="scoreChip">Puntaje: 0</div>
+    </div>
+
+    <div class="contenido">
+      <aside class="lateral">
+        <div class="mascota-panel" id="mascotaPanel">
+          <svg class="mascota-svg" id="mascotaSvg" viewBox="0 0 200 180" role="img" aria-labelledby="mascotaTitulo">
+            <title id="mascotaTitulo">Globulito, glóbulo rojo kawaii</title>
+            <defs>
+              <radialGradient id="globulitoRojo" cx="38%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#ffc1c7"/>
+                <stop offset="48%" stop-color="#ed7c88"/>
+                <stop offset="100%" stop-color="#bd3f51"/>
+              </radialGradient>
+              <radialGradient id="globulitoCentro" cx="50%" cy="40%" r="70%">
+                <stop offset="0%" stop-color="#fff0f2"/>
+                <stop offset="55%" stop-color="#f7b7bf"/>
+                <stop offset="100%" stop-color="#e57783"/>
+              </radialGradient>
+            </defs>
+            <path d="M54 103c-22-9-31-4-40 8 15 1 24 7 30 18M146 103c22-9 31-4 40 8-15 1-24 7-30 18" fill="none" stroke="#bd3f51" stroke-width="9" stroke-linecap="round"/>
+            <g class="outfit-layer capa">
+              <path d="M39 111c16 5 27 5 41-3 14 8 25 8 41 3l19 43c-20-4-39 0-60 12-21-12-40-16-60-12z" fill="#bd3f51" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+              <path d="M42 148c19 0 26 4 38 11m38-11c-19 0-26 4-38 11" fill="none" stroke="#ed7c88" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <ellipse cx="100" cy="91" rx="70" ry="55" fill="url(#globulitoRojo)" stroke="#fff" stroke-width="4"/>
+            <ellipse cx="100" cy="91" rx="38" ry="25" fill="url(#globulitoCentro)" opacity=".9"/>
+            <ellipse cx="72" cy="54" rx="21" ry="8" fill="#ffd8dc" opacity=".85" transform="rotate(-22 72 54)"/>
+            <ellipse cx="66" cy="103" rx="13" ry="7" fill="#f7b7bf" opacity=".9"/>
+            <ellipse cx="134" cy="103" rx="13" ry="7" fill="#f7b7bf" opacity=".9"/>
+            <g class="mascota-ojo-base">
+              <ellipse cx="78" cy="81" rx="11" ry="15" fill="#fff"/>
+              <ellipse cx="122" cy="81" rx="11" ry="15" fill="#fff"/>
+              <ellipse cx="81" cy="84" rx="6" ry="9" fill="#351116"/>
+              <ellipse cx="125" cy="84" rx="6" ry="9" fill="#351116"/>
+              <circle cx="83" cy="80" r="3" fill="#fff"/>
+              <circle cx="127" cy="80" r="3" fill="#fff"/>
+              <circle cx="77" cy="87" r="1.5" fill="#fff"/>
+              <circle cx="121" cy="87" r="1.5" fill="#fff"/>
+            </g>
+            <g class="mascota-ojo-feliz" fill="none" stroke="#351116" stroke-width="5" stroke-linecap="round">
+              <path d="M66 84q12-18 24 0m20 0q12-18 24 0"/>
+            </g>
+            <g class="mascota-ojo-preocupado" fill="none" stroke="#351116" stroke-width="4" stroke-linecap="round">
+              <path d="m67 66 13 5m53-5-13 5"/>
+              <ellipse cx="78" cy="82" rx="9" ry="12" fill="#fff"/>
+              <ellipse cx="122" cy="82" rx="9" ry="12" fill="#fff"/>
+              <circle cx="80" cy="85" r="4" fill="#351116"/>
+              <circle cx="120" cy="85" r="4" fill="#351116"/>
+            </g>
+            <path class="mascota-boca-base" d="M86 108q14 14 28 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+            <path class="mascota-boca-feliz" d="M82 106q18 24 36 0" fill="#fff" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            <path class="mascota-boca-triste" d="M86 116q14-16 28 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+            <g class="outfit-layer bata">
+              <path d="M57 119q17 8 43 8t43-8l9 28q-26-8-52 3-26-11-52-3z" fill="#fff" stroke="#9f1024" stroke-width="3" stroke-linejoin="round"/>
+              <path d="m87 122 13 12 13-12m-13 12v15" fill="none" stroke="#cf6874" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="114" cy="137" r="3" fill="#cf6874"/>
+            </g>
+            <g class="outfit-layer lazo">
+              <path d="M100 37c-18-17-31-13-28-3 2 8 14 11 28 10-14 1-26 5-28 13-3 11 10 15 28-2 18 17 31 13 28 2-2-8-14-12-28-13 14 1 26-2 28-10 3-10-10-14-28 3z" fill="#ffd76a" stroke="#9f1024" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="100" cy="44" r="6" fill="#fff" stroke="#9f1024" stroke-width="2"/>
+            </g>
+            <path d="M61 154h18m42 0h18" fill="none" stroke="#bd3f51" stroke-width="7" stroke-linecap="round"/>
+            <path d="M39 43l4 9 10 2-8 6 2 10-8-5-9 5 2-10-8-6 10-2z" fill="#ed7c88"/>
+            <path d="m160 49 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#f7b7bf"/>
+          </svg>
+          <div class="mascota-copy">
+            <p class="mascota-nombre">Globulito, tu glóbulo rojo</p>
+            <p id="mascotaMensaje" aria-live="polite">¡Hola! Elige un conjunto para mí.</p>
+            <div class="outfit-controls" role="group" aria-label="Arma el conjunto de Globulito">
+              <button class="outfit-btn" type="button" data-outfit="bata" aria-pressed="false">🥼 Bata</button>
+              <button class="outfit-btn" type="button" data-outfit="capa" aria-pressed="false">🦸 Capa</button>
+              <button class="outfit-btn" type="button" data-outfit="lazo" aria-pressed="false">🎀 Lazo</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="principal">
+        <div id="nivelSelector" class="nivel-panel">
+          <h2>Elige tu nivel</h2>
+          <div class="niveles">
+            <button class="nivel-btn" data-level="facil">Fácil</button>
+            <button class="nivel-btn" data-level="intermedio">Intermedio</button>
+            <button class="nivel-btn" data-level="dificil">Difícil</button>
+            <button class="nivel-btn" data-level="experto">Experto</button>
+          </div>
+        </div>
+
+        <div id="juego" style="display:none;">
+          <div class="progreso-wrap">
+            <div class="progreso-head">
+              <span id="nivelBadge" class="badge-level"></span>
+            </div>
+            <div class="barra"><div id="barraProgreso"></div></div>
+          </div>
+
+          <div class="pregunta" id="pregunta"></div>
+
+          <div id="opciones"></div>
+
+          <div id="explicacion"></div>
+
+          <button id="siguiente" onclick="siguientePregunta()">Siguiente pregunta ➜</button>
+        </div>
+
+        <div id="final" style="display:none;">
+          <img id="medalla" class="final-illustration" alt="Medalla del resultado" src="data:image/svg+xml;utf8,
+            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 180'>
+              <rect width='260' height='180' rx='24' fill='%23fff4f4'/>
+              <circle cx='130' cy='70' r='32' fill='%23ffd7d7'/>
+              <path d='M130 40c-20 22-36 38-36 60 0 20 16 36 36 36s36-16 36-36c0-22-16-38-36-60z' fill='%23d62839'/>
+              <path d='M130 62c-9 12-18 22-18 31 0 11 8 19 18 19s18-8 18-19c0-9-9-19-18-31z' fill='%23fff'/>
+              <path d='M80 115c16-12 29-17 48-17 14 0 26 3 38 11' stroke='%23d62839' stroke-width='8' stroke-linecap='round' fill='none'/>
+              <circle cx='90' cy='110' r='10' fill='%23d62839' opacity='0.7'/>
+              <circle cx='170' cy='110' r='10' fill='%23d62839' opacity='0.7'/>
+            </svg>
+          " />
+          <h2>¡Quiz terminado! 🎉</h2>
+          <p id="resultado"></p>
+          <p id="mensaje"></p>
+          <button id="siguienteNivel" onclick="pasarSiguienteNivel()"></button>
+          <button id="reiniciar" onclick="reiniciarQuiz()">Volver a jugar 🔄</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="respuestaFeedback" class="feedback-respuesta" aria-live="assertive"></div>
+
+  <script>
+    const niveles = {
+      facil: {
+        label: 'Fácil',
+        preguntas: [
+          {
+            pregunta: '1. ¿Qué es la anemia?',
+            opciones: ['Una enfermedad de los huesos', 'Una disminución de hemoglobina en la sangre', 'Una infección pulmonar', 'Un problema digestivo'],
+            correcta: 1,
+            explicacion: 'La anemia se caracteriza por una concentración de hemoglobina inferior a la normal.',
+            imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+                <rect width="300" height="220" rx="26" fill="#fff5f5"/>
+                <circle cx="220" cy="54" r="30" fill="#ffd9d9"/>
+                <path d="M150 35c-36 40-72 78-72 120 0 36 32 65 72 65s72-29 72-65c0-42-36-80-72-120z" fill="#d62839"/>
+                <path d="M150 85c-20 26-32 43-32 58 0 18 14 32 32 32s32-14 32-32c0-15-12-32-32-58z" fill="#fff" opacity="0.9"/>
+                <rect x="45" y="110" width="52" height="78" rx="12" fill="#f7d9d9"/>
+                <path d="M58 125h26v48H58z" fill="#fff" opacity="0.7"/>
+                <path d="M58 143c8-6 16-9 26-9" stroke="#d62839" stroke-width="6" stroke-linecap="round" fill="none"/>
+              </svg>
+            `),
+            alt: 'Ilustración de un análisis sanguíneo'
+          },
+          {
+            pregunta: '2. ¿Cuál es una causa frecuente de anemia?',
+            opciones: ['Deficiencia de hierro', 'Exceso de calcio', 'Falta de vitamina C exclusivamente', 'Consumo de agua'],
+            correcta: 0,
+            explicacion: 'La deficiencia de hierro es una de las causas más frecuentes de anemia.',
+            imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+                <rect width="300" height="220" rx="26" fill="#fff8f2"/>
+                <ellipse cx="150" cy="160" rx="90" ry="28" fill="#f0d6b8"/>
+                <path d="M105 100h90l20 58H85z" fill="#e7a04b"/>
+                <circle cx="120" cy="92" r="18" fill="#f9d87a"/>
+                <circle cx="170" cy="92" r="18" fill="#f9d87a"/>
+                <path d="M84 120c18-12 31-16 48-18" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/>
+                <path d="M170 104c15 2 28 10 38 24" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"/>
+                <path d="M195 80c-8-26-26-36-46-36-24 0-46 19-52 46" stroke="#8ac26d" stroke-width="8" fill="none" stroke-linecap="round"/>
+              </svg>
+            `),
+            alt: 'Ilustración de alimentos con hierro'
+          },
+          {
+            pregunta: '3. ¿Qué función tiene la hemoglobina?',
+            opciones: ['Responder al frío', 'Transportar oxígeno', 'Regular la presión', 'Formar huesos'],
+            correcta: 1,
+            explicacion: 'La hemoglobina transporta oxígeno desde los pulmones a todo el cuerpo.',
+            imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+                <rect width="300" height="220" rx="26" fill="#f1fbff"/>
+                <circle cx="120" cy="110" r="42" fill="#d62839"/>
+                <circle cx="120" cy="110" r="24" fill="#f5d8d8"/>
+                <path d="M160 90c28 0 52 24 52 52s-24 52-52 52c-18 0-34-9-44-24" stroke="#5ab7ff" stroke-width="12" fill="none" stroke-linecap="round"/>
+                <circle cx="188" cy="106" r="10" fill="#5ab7ff"/>
+                <circle cx="210" cy="121" r="10" fill="#5ab7ff"/>
+                <circle cx="235" cy="136" r="10" fill="#5ab7ff"/>
+              </svg>
+            `),
+            alt: 'Ilustración de oxígeno transportado por hemoglobina'
+          },
+          {
+            pregunta: '4. ¿Cuál es un síntoma frecuente?',
+            opciones: ['Fatiga y debilidad', 'Mucha energía', 'Frialdad en los dedos', 'Aumento de masa muscular'],
+            correcta: 0,
+            explicacion: 'La fatiga y la debilidad son síntomas clásicos de la anemia.',
+            imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+                <rect width="300" height="220" rx="26" fill="#fff3f3"/>
+                <circle cx="150" cy="70" r="36" fill="#f5d9d0"/>
+                <path d="M118 78c8-25 20-40 32-40 18 0 32 21 38 55" stroke="#a17e72" stroke-width="8" fill="none"/>
+                <path d="M126 122c10-12 22-18 38-18 17 0 32 9 40 22l24 44H80l24-48c9-17 15-22 22-22z" fill="#d62839" opacity="0.82"/>
+                <path d="M88 160c20-10 40-15 62-15 23 0 45 6 62 18" stroke="#a11d2e" stroke-width="8" fill="none" stroke-linecap="round"/>
+              </svg>
+            `),
+            alt: 'Ilustración de una persona con fatiga'
+          }
+        ]
+      },
+      intermedio: {
+        label: 'Intermedio',
+        preguntas: [
+          {
+            pregunta: '5. ¿Cuál afirmación sobre el hierro hemo y no hemo es correcta?',
+            opciones: ['El hierro hemo de alimentos animales suele absorberse mejor que el no hemo', 'El hierro no hemo solo se encuentra en carnes y pescados', 'Ambos tipos se absorben igual sin importar la comida', 'La vitamina C reduce la absorción del hierro no hemo'],
+            correcta: 0,
+            explicacion: 'El hierro hemo se encuentra en alimentos animales; el no hemo predomina en fuentes vegetales y su absorción es más variable.',
+            imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+                <rect width="300" height="220" rx="26" fill="#f7fff2"/>
+                <ellipse cx="150" cy="170" rx="100" ry="25" fill="#d7ebc5"/>
+                <path d="M82 110c0-28 26-50 57-50 20 0 39 12 48 30 10-16 31-25 50-22 24 7 39 34 31 58H82z" fill="#7cc36a"/>
+                <circle cx="112" cy="90" r="13" fill="#f4d47a"/>
+                <circle cx="185" cy="86" r="15" fill="#f4d47a"/>
+                <circle cx="157" cy="122" r="12" fill="#f4d47a"/>
+                <path d="M88 145c18-11 37-17 61-17 19 0 38 5 56 17" stroke="#578d55" stroke-width="8" fill="none" stroke-linecap="round"/>
+              </svg>
+            `),
+            alt: 'Ilustración de alimentos con hierro'
+          },
+          {
+            pregunta: '6. ¿Qué combinación favorece más la absorción del hierro no hemo?',
+            opciones: ['Lentejas acompañadas de cítricos', 'Lentejas con té negro durante la comida', 'Espinacas con un suplemento de calcio al mismo tiempo', 'Cereales integrales con café'],
+            correcta: 0,
+            explicacion: 'La vitamina C mejora la absorción del hierro no hemo; el té y algunos alimentos ricos en calcio pueden reducirla si se consumen junto con la comida.',
+            imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+                <rect width="300" height="220" rx="26" fill="#f6fff5"/>
+                <circle cx="150" cy="104" r="48" fill="#f7d74d"/>
+                <path d="M150 46c-14 18-22 31-22 48 0 20 10 32 22 32s22-12 22-32c0-17-8-30-22-48z" fill="#7ecb6b"/>
+                <path d="M112 134c16 34 30 48 38 48s23-14 40-48" stroke="#5ea64d" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <circle cx="90" cy="82" r="20" fill="#d7f1a8"/>
+                <circle cx="210" cy="90" r="18" fill="#d7f1a8"/>
+              </svg>
+            `),
+            alt: 'Ilustración de vitaminas y cítricos'
+          },
+          {
+            pregunta: '7. ¿Qué índice del hemograma clasifica los eritrocitos como microcíticos, normocíticos o macrocíticos?',
+            opciones: ['Volumen corpuscular medio (VCM)', 'Amplitud de distribución eritrocitaria (RDW)', 'Concentración de hemoglobina corpuscular media (CHCM)', 'Recuento de reticulocitos'],
+            correcta: 0,
+            explicacion: 'El VCM estima el tamaño promedio de los eritrocitos y ayuda a clasificar la anemia por su tamaño.',
+            imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+                <rect width="300" height="220" rx="26" fill="#f5f8ff"/>
+                <rect x="52" y="50" width="196" height="120" rx="18" fill="#e7eefd"/>
+                <rect x="72" y="80" width="156" height="62" rx="10" fill="#fff"/>
+                <path d="M95 120h38M95 104h68M95 136h80" stroke="#7587d9" stroke-width="8" stroke-linecap="round"/>
+                <path d="M220 70v50" stroke="#d62839" stroke-width="8" stroke-linecap="round"/>
+                <path d="M206 88h28" stroke="#d62839" stroke-width="8" stroke-linecap="round"/>
+                <rect x="206" y="128" width="28" height="30" rx="7" fill="#9ec2ff"/>
+              </svg>
+            `),
+            alt: 'Ilustración de análisis sanguíneo'
+          },
+          {
+            pregunta: '8. ¿Qué conjunto de síntomas requiere una valoración médica pronta?',
+            opciones: ['Falta de aire en reposo, dolor torácico o desmayo', 'Cansancio leve solo después de ejercicio intenso', 'Uñas frágiles sin otros síntomas', 'Palidez pasajera tras exponerse al frío'],
+            correcta: 0,
+            explicacion: 'La falta de aire en reposo, el dolor torácico o el desmayo pueden indicar un problema importante y requieren atención médica pronta.',
+            imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+                <rect width="300" height="220" rx="26" fill="#fff3f3"/>
+                <circle cx="150" cy="72" r="34" fill="#f8d7d7"/>
+                <path d="M110 120c18-17 34-26 54-26s38 9 58 26l18 52H92z" fill="#d62839" opacity="0.8"/>
+                <path d="M102 162c22-10 41-14 61-14 22 0 43 5 66 18" stroke="#a11d2e" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <circle cx="96" cy="100" r="10" fill="#f6b3b3"/>
+                <circle cx="204" cy="100" r="10" fill="#f6b3b3"/>
+              </svg>
+            `),
+            alt: 'Ilustración de síntomas severos de anemia'
+          }
+        ]
+      },
+      dificil: {
+        label: 'Difícil',
+        preguntas: [
+          {
+            pregunta: '9. Microcitosis, ferritina baja y saturación de transferrina reducida sugieren principalmente:',
+            opciones: ['Anemia por deficiencia de hierro', 'Anemia por inflamación con reservas de hierro elevadas', 'Rasgo talasémico con reservas de hierro conservadas', 'Anemia macrocítica por déficit de vitamina B12'],
+            correcta: 0,
+            explicacion: 'La ferritina baja indica reservas reducidas de hierro; el patrón debe interpretarse junto con el hemograma y el contexto clínico.',
+            imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+                <rect width="300" height="220" rx="26" fill="#fff5f7"/>
+                <circle cx="150" cy="70" r="42" fill="#ffd6d9"/>
+                <path d="M112 132c16-18 31-27 52-27 18 0 34 9 48 26l17 38H94z" fill="#d62839" opacity="0.82"/>
+                <path d="M90 160c16-8 38-12 60-12 22 0 43 4 60 14" stroke="#a11d2e" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <path d="M118 94l-24 32M181 94l24 32" stroke="#a11d2e" stroke-width="8" stroke-linecap="round"/>
+              </svg>
+            `),
+            alt: 'Ilustración de efectos de la anemia no tratada'
+          },
+          {
+            pregunta: '10. ¿Qué patrón de hierro es más característico de la anemia asociada a inflamación?',
+            opciones: ['Hierro sérico bajo, capacidad total de fijación baja o normal y ferritina normal o alta', 'Hierro sérico alto, capacidad de fijación alta y ferritina baja', 'Hierro sérico bajo, capacidad de fijación alta y ferritina muy baja en todos los casos', 'Hierro sérico normal, capacidad de fijación alta y ferritina ausente'],
+            correcta: 0,
+            explicacion: 'La inflamación puede limitar el hierro disponible y elevar la ferritina, que también actúa como reactante de fase aguda.',
+            imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+                <rect width="300" height="220" rx="26" fill="#f6fff5"/>
+                <circle cx="150" cy="104" r="48" fill="#f7d74d"/>
+                <path d="M150 46c-14 18-22 31-22 48 0 20 10 32 22 32s22-12 22-32c0-17-8-30-22-48z" fill="#7ecb6b"/>
+                <path d="M112 134c16 34 30 48 38 48s23-14 40-48" stroke="#5ea64d" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <circle cx="90" cy="82" r="20" fill="#d7f1a8"/>
+                <circle cx="210" cy="90" r="18" fill="#d7f1a8"/>
+              </svg>
+            `),
+            alt: 'Ilustración del papel de la vitamina C en el hierro'
+          },
+          {
+            pregunta: '11. ¿Por qué una ferritina normal no siempre descarta ferropenia durante una infección o inflamación?',
+            opciones: ['La ferritina puede elevarse como reactante de fase aguda', 'La inflamación convierte la ferritina en hemoglobina', 'La ferritina solo se mide cuando hay infección', 'La inflamación elimina por completo el hierro de los eritrocitos'],
+            correcta: 0,
+            explicacion: 'La ferritina puede aumentar con inflamación; por eso se interpreta junto con otros estudios y datos clínicos.',
+            imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+                <rect width="300" height="220" rx="26" fill="#edf5ff"/>
+                <rect x="58" y="56" width="184" height="108" rx="18" fill="#e4eeff"/>
+                <path d="M90 142h120" stroke="#d62839" stroke-width="10" stroke-linecap="round"/>
+                <path d="M95 120h44M95 104h76M95 88h60" stroke="#6d7fe8" stroke-width="8" stroke-linecap="round"/>
+                <circle cx="220" cy="86" r="18" fill="#d62839"/>
+                <rect x="224" y="100" width="24" height="32" rx="8" fill="#d62839"/>
+              </svg>
+            `),
+            alt: 'Ilustración de resultados bajos de hemoglobina'
+          },
+          {
+            pregunta: '12. En un adulto con ferropenia confirmada, ¿qué causa importante debe investigarse además de la ingesta?',
+            opciones: ['Pérdida crónica de sangre, incluido el tubo digestivo', 'Exceso de vitamina C en la dieta', 'Una elevación aislada del colesterol', 'La falta de exposición solar'],
+            correcta: 0,
+            explicacion: 'La pérdida crónica de sangre es una causa posible de ferropenia y su evaluación depende de la edad, antecedentes y contexto clínico.',
+            imagen: 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220">
+                <rect width="300" height="220" rx="26" fill="#f3fff4"/>
+                <ellipse cx="150" cy="162" rx="88" ry="28" fill="#dfeec8"/>
+                <path d="M84 96c14-22 30-32 48-32 18 0 32 9 42 26 10-7 20-11 31-11 20 0 38 13 46 43H84z" fill="#7fbf6f"/>
+                <circle cx="108" cy="93" r="12" fill="#f5c63f"/>
+                <circle cx="179" cy="90" r="14" fill="#f5c63f"/>
+                <path d="M128 116h44" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+                <path d="M108 146c16-10 33-16 42-16 18 0 34 8 48 24" stroke="#64a85f" stroke-width="8" stroke-linecap="round" fill="none"/>
+              </svg>
+            `),
+            alt: 'Ilustración de prevención de la anemia'
+          }
+        ]
+      }
+    };
+
+    niveles.experto = {
+      label: 'Experto',
+      preguntas: [
+        {
+          pregunta: '13. En una anemia macrocítica, ¿qué hallazgo orienta especialmente a déficit de vitamina B12 frente a folato?',
+          opciones: ['Parestesias y alteración de la sensibilidad vibratoria', 'Ferritina baja y microcitosis', 'Saturación de transferrina elevada', 'Recuento alto de reticulocitos como único dato'],
+          correcta: 0,
+          explicacion: 'Los síntomas neurológicos pueden aparecer en el déficit de B12 y no son característicos del déficit aislado de folato.',
+          imagen: niveles.dificil.preguntas[2].imagen,
+          alt: 'Ilustración de resultados de un análisis de sangre'
+        },
+        {
+          pregunta: '14. Hemoglobina baja, VCM de 68 fL, ferritina de 8 ng/mL y RDW elevado: ¿qué diagnóstico es más compatible?',
+          opciones: ['Anemia por deficiencia de hierro', 'Anemia por inflamación con reservas conservadas', 'Déficit de vitamina B12', 'Anemia hemolítica con respuesta medular alta'],
+          correcta: 0,
+          explicacion: 'La microcitosis, las reservas bajas de hierro y la variación aumentada del tamaño eritrocitario son compatibles con ferropenia.',
+          imagen: niveles.dificil.preguntas[2].imagen,
+          alt: 'Ilustración de un análisis sanguíneo'
+        },
+        {
+          pregunta: '15. Reticulocitos elevados, bilirrubina indirecta alta y haptoglobina baja orientan a:',
+          opciones: ['Hemólisis con respuesta medular', 'Fallo medular con producción reducida', 'Ferropenia sin tratamiento', 'Déficit de folato sin hemólisis'],
+          correcta: 0,
+          explicacion: 'Este conjunto puede aparecer cuando los eritrocitos se destruyen y la médula ósea aumenta su producción; requiere interpretación clínica.',
+          imagen: niveles.dificil.preguntas[0].imagen,
+          alt: 'Ilustración de resultados de laboratorio'
+        },
+        {
+          pregunta: '16. ¿Qué patrón de laboratorio favorece anemia asociada a inflamación crónica?',
+          opciones: ['Hierro sérico bajo, TIBC bajo o normal y ferritina normal o elevada', 'Hierro sérico alto, TIBC alto y ferritina baja', 'Hierro sérico bajo, TIBC alto y ferritina baja en cualquier contexto', 'Hierro sérico y ferritina altos con TIBC alto'],
+          correcta: 0,
+          explicacion: 'La inflamación suele reducir el hierro circulante y la capacidad de fijación, mientras la ferritina puede ser normal o alta.',
+          imagen: niveles.dificil.preguntas[1].imagen,
+          alt: 'Ilustración relacionada con evaluación y prevención de la anemia'
+        }
+      ]
+    };
+
+    const ordenNiveles = ['facil', 'intermedio', 'dificil', 'experto'];
+
+    let nivelActual = null;
+    let preguntas = [];
+    let indice = 0;
+    let puntos = 0;
+
+    function playSound(tipo) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      const context = new AudioContextClass();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+
+      oscillator.type = tipo === 'correcto' ? 'triangle' : 'sawtooth';
+      oscillator.frequency.value = tipo === 'correcto' ? 660 : 180;
+      gain.gain.value = 0.05;
+
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.18);
+
+      setTimeout(() => context.close(), 220);
+    }
+
+    let musicContext = null;
+    let musicTimer = null;
+    let musicOn = false;
+    let musicStarted = false;
+    let musicPreferenceSet = false;
+    let musicNoteIndex = 0;
+    const musicNotes = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23];
+
+    function reproducirNotaMusical() {
+      if (!musicOn || !musicContext) return;
+
+      const now = musicContext.currentTime;
+      const oscillator = musicContext.createOscillator();
+      const gain = musicContext.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = musicNotes[musicNoteIndex];
+      oscillator.type = 'triangle';
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.58);
+      oscillator.connect(gain);
+      gain.connect(musicContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.6);
+      if (musicNoteIndex % 2 === 0) {
+        const bass = musicContext.createOscillator();
+        const bassGain = musicContext.createGain();
+        bass.type = 'sine';
+        bass.frequency.value = musicNotes[musicNoteIndex] / 2;
+        bassGain.gain.setValueAtTime(0.0001, now);
+        bassGain.gain.exponentialRampToValueAtTime(0.016, now + 0.08);
+        bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+        bass.connect(bassGain);
+        bassGain.connect(musicContext.destination);
+        bass.start(now);
+        bass.stop(now + 1.1);
+      }
+      musicNoteIndex = (musicNoteIndex + 1) % musicNotes.length;
+    }
+
+    function setMusica(activar) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      const button = document.getElementById('musicToggle');
+      if (activar && AudioContextClass) {
+        musicContext = musicContext || new AudioContextClass();
+        musicContext.resume();
+        musicOn = true;
+        window.clearInterval(musicTimer);
+        reproducirNotaMusical();
+        musicTimer = window.setInterval(reproducirNotaMusical, 620);
+      } else {
+        musicOn = false;
+        window.clearInterval(musicTimer);
+        musicTimer = null;
+        if (musicContext) musicContext.suspend();
+      }
+
+      button.setAttribute('aria-pressed', String(musicOn));
+      button.textContent = musicOn ? '♫ Música: activada' : '♫ Música: apagada';
+    }
+
+    function toggleMusica() {
+      musicPreferenceSet = true;
+      setMusica(!musicOn);
+    }
+
+    function iniciarNivel(level) {
+      if (!musicStarted) {
+        musicStarted = true;
+        if (!musicPreferenceSet) setMusica(true);
+      }
+      nivelActual = level;
+      indice = 0;
+      puntos = 0;
+      preguntas = niveles[level].preguntas;
+
+      document.getElementById('nivelSelector').style.display = 'none';
+      document.getElementById('juego').style.display = 'block';
+      document.getElementById('final').style.display = 'none';
+      document.getElementById('siguienteNivel').style.display = 'none';
+      document.getElementById('reiniciar').style.display = 'none';
+      document.getElementById('nivelBadge').textContent = niveles[level].label;
+      document.getElementById('scoreChip').textContent = `Puntaje: ${puntos}`;
+      mostrarPregunta();
+    }
+
+    function mezclarOpciones(opciones) {
+      const copia = [...opciones];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function mostrarPregunta() {
+      const p = preguntas[indice];
+      const barra = document.getElementById('barraProgreso');
+      const porcentaje = (indice / preguntas.length) * 100;
+      barra.style.width = `${porcentaje}%`;
+
+      document.getElementById('pregunta').textContent = p.pregunta;
+      document.getElementById('explicacion').className = '';
+      document.getElementById('explicacion').textContent = '';
+      document.getElementById('respuestaFeedback').className = 'feedback-respuesta';
+      document.getElementById('respuestaFeedback').textContent = '';
+      document.getElementById('respuestaFeedback').removeAttribute('aria-label');
+      document.getElementById('mascotaPanel').className = 'mascota-panel';
+      document.getElementById('mascotaMensaje').textContent = '¡Hola! Elige un conjunto para mí.';
+      document.getElementById('siguiente').style.display = 'none';
+      document.getElementById('scoreChip').textContent = `Puntaje: ${puntos}`;
+
+      const opciones = document.getElementById('opciones');
+      opciones.innerHTML = '';
+
+      const opcionesOrdenadas = mezclarOpciones(p.opciones.map((texto, index) => ({
+        texto,
+        correcta: index === p.correcta
+      })));
+
+      opcionesOrdenadas.forEach((opcion, i) => {
+        const boton = document.createElement('button');
+        boton.className = 'opcion';
+        boton.type = 'button';
+        boton.textContent = opcion.texto;
+        boton.onclick = () => verificarRespuesta(opcion.texto, opcion.correcta, opcionesOrdenadas);
+        opciones.appendChild(boton);
+      });
+    }
+
+    function verificarRespuesta(textoElegido, esCorrecta, opciones) {
+      const p = preguntas[indice];
+      const botones = document.querySelectorAll('#opciones .opcion');
+      const explicacion = document.getElementById('explicacion');
+
+      botones.forEach((boton) => boton.disabled = true);
+
+      const textoCorrecto = p.opciones[p.correcta];
+
+      botones.forEach((boton, i) => {
+        const textoBoton = opciones[i].texto;
+        if (textoBoton === textoCorrecto) {
+          boton.classList.add('correcta');
+        }
+        if (textoBoton === textoElegido && !esCorrecta) {
+          boton.classList.add('incorrecta');
+        }
+      });
+
+      const feedback = document.getElementById('respuestaFeedback');
+      const mascota = document.getElementById('mascotaPanel');
+      if (esCorrecta) {
+        puntos++;
+        playSound('correcto');
+        feedback.textContent = '✓';
+        feedback.setAttribute('aria-label', 'Respuesta correcta');
+        feedback.className = 'feedback-respuesta acierto';
+        mascota.classList.add('acierto');
+        document.getElementById('mascotaMensaje').textContent = '¡Felicidades! ¡Acertaste! Globulito celebra contigo. 💖';
+        explicacion.textContent = `¡Correcto! 🎉 ${p.explicacion}`;
+        explicacion.className = 'correcto';
+      } else {
+        playSound('incorrecto');
+        feedback.textContent = '✕';
+        feedback.setAttribute('aria-label', 'Respuesta incorrecta');
+        feedback.className = 'feedback-respuesta error';
+        mascota.classList.add('error');
+        document.getElementById('mascotaMensaje').textContent = '¡No pasa nada! Globulito cree en ti. 💕';
+        explicacion.textContent = `Incorrecto. ${p.explicacion}`;
+        explicacion.className = 'incorrecto';
+      }
+
+      document.getElementById('scoreChip').textContent = `Puntaje: ${puntos}`;
+      document.getElementById('siguiente').style.display = 'block';
+    }
+
+    function siguientePregunta() {
+      indice++;
+      if (indice < preguntas.length) {
+        mostrarPregunta();
+      } else {
+        mostrarResultado();
+      }
+    }
+
+    function mostrarResultado() {
+      document.getElementById('juego').style.display = 'none';
+      document.getElementById('final').style.display = 'block';
+
+      const porcentaje = (puntos / preguntas.length) * 100;
+      document.getElementById('resultado').textContent = `${puntos} de ${preguntas.length} respuestas correctas`;
+
+      const medalla = document.getElementById('medalla');
+      if (porcentaje === 100) {
+        medalla.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180">
+            <rect width="260" height="180" rx="24" fill="#fff7d6"/>
+            <circle cx="130" cy="72" r="42" fill="#ffd75f"/>
+            <path d="M130 38v30M130 122v20M110 72h40M95 72h-22M165 72h22" stroke="#d9a600" stroke-width="8" stroke-linecap="round"/>
+            <path d="M98 120l22 26 38-48 42 46-30 30H130z" fill="#e8b200"/>
+            <text x="130" y="148" text-anchor="middle" font-size="22" font-family="Arial" font-weight="bold" fill="#fff">🏆</text>
+          </svg>
+        `);
+        document.getElementById('mensaje').textContent = '¡Medalla de oro! Eres un experto en anemia. 💪';
+      } else if (porcentaje >= 70) {
+        medalla.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180">
+            <rect width="260" height="180" rx="24" fill="#f0f7ff"/>
+            <circle cx="130" cy="72" r="42" fill="#c1d5ff"/>
+            <path d="M130 38v30M130 122v20M110 72h40M95 72h-22M165 72h22" stroke="#6a8fe6" stroke-width="8" stroke-linecap="round"/>
+            <path d="M106 115l24 28 42-52 18 20-60 60-42-46z" fill="#6a8fe6"/>
+            <text x="130" y="146" text-anchor="middle" font-size="18" font-family="Arial" font-weight="bold" fill="#fff">🥈</text>
+          </svg>
+        `);
+        document.getElementById('mensaje').textContent = '¡Excelente trabajo! Tienes un gran dominio del tema. 🌟';
+      } else if (porcentaje >= 40) {
+        medalla.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180">
+            <rect width="260" height="180" rx="24" fill="#f7f6ff"/>
+            <circle cx="130" cy="72" r="42" fill="#d8d2ff"/>
+            <path d="M130 38v30M130 122v20M110 72h40M95 72h-22M165 72h22" stroke="#7b6ee8" stroke-width="8" stroke-linecap="round"/>
+            <path d="M98 116l32 26 54-62 18 20-72 82-50-46z" fill="#7b6ee8"/>
+            <text x="130" y="146" text-anchor="middle" font-size="18" font-family="Arial" font-weight="bold" fill="#fff">🥉</text>
+          </svg>
+        `);
+        document.getElementById('mensaje').textContent = '¡Muy bien! Ya estás avanzando bastante. Sigue así. 🚀';
+      } else {
+        medalla.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 180">
+            <rect width="260" height="180" rx="24" fill="#fff4f3"/>
+            <circle cx="130" cy="72" r="42" fill="#ffc4b3"/>
+            <path d="M130 38v30M130 122v20M110 72h40M95 72h-22M165 72h22" stroke="#d2695b" stroke-width="8" stroke-linecap="round"/>
+            <path d="M108 116l22 12 38-40 22 20-58 64-32-34z" fill="#d2695b"/>
+            <text x="130" y="146" text-anchor="middle" font-size="18" font-family="Arial" font-weight="bold" fill="#fff">🌱</text>
+          </svg>
+        `);
+        document.getElementById('mensaje').textContent = '¡Buen intento! Con más práctica mejorarás mucho. 💡';
+      }
+
+      document.getElementById('scoreChip').textContent = `Puntaje final: ${puntos}`;
+      const siguienteIndice = ordenNiveles.indexOf(nivelActual) + 1;
+      const botonSiguienteNivel = document.getElementById('siguienteNivel');
+      if (siguienteIndice < ordenNiveles.length) {
+        const siguienteNivel = ordenNiveles[siguienteIndice];
+        botonSiguienteNivel.textContent = `Pasar al nivel ${niveles[siguienteNivel].label} ➜`;
+        botonSiguienteNivel.style.display = 'block';
+      } else {
+        botonSiguienteNivel.style.display = 'none';
+      }
+      document.getElementById('reiniciar').style.display = 'block';
+    }
+
+    function pasarSiguienteNivel() {
+      const siguienteIndice = ordenNiveles.indexOf(nivelActual) + 1;
+      if (siguienteIndice < ordenNiveles.length) {
+        iniciarNivel(ordenNiveles[siguienteIndice]);
+      }
+    }
+
+    function reiniciarQuiz() {
+      document.getElementById('final').style.display = 'none';
+      document.getElementById('siguienteNivel').style.display = 'none';
+      document.getElementById('nivelSelector').style.display = 'block';
+      document.getElementById('juego').style.display = 'none';
+      document.getElementById('opciones').innerHTML = '';
+      document.getElementById('explicacion').textContent = '';
+      document.getElementById('scoreChip').textContent = 'Puntaje: 0';
+      document.getElementById('nivelBadge').textContent = '';
+      document.getElementById('barraProgreso').style.width = '0%';
+    }
+
+    document.querySelectorAll('.nivel-btn').forEach(button => {
+      button.addEventListener('click', () => iniciarNivel(button.dataset.level));
+    });
+
+    document.querySelectorAll('.outfit-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        const outfit = button.dataset.outfit;
+        const isSelected = button.getAttribute('aria-pressed') === 'true';
+        button.setAttribute('aria-pressed', String(!isSelected));
+        document.getElementById('mascotaSvg').classList.toggle(`outfit-${outfit}`, !isSelected);
+      });
+    });
+  </script>
+</body>
+</html>
