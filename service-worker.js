@@ -1,7 +1,11 @@
-const CACHE_NAME = 'uo-enfermeria-v8';
+const CACHE_NAME = 'uo-enfermeria-v9';
 const APP_FILES = [
   './',
   './index.html',
+  './galeria.html',
+  './galeria.css',
+  './galeria.js',
+  './actividades-interactivas/actividades.json',
   './asignaturas.html',
   './fundamentos.html',
   './procedimientos.html',
