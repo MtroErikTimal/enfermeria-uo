@@ -1,1 +1,74 @@
-[]
+[
+  {
+    "titulo": "Quiz sobre la anemia",
+    "descripcion": "Evalúa tus conocimientos sobre la anemia mediante una actividad interactiva.",
+    "tema": "Anemia",
+    "estudiante": "Alumno 2",
+    "asignatura": "Enfermería",
+    "ruta": "./actividades-interactivas/02-anemia/index.html"
+  },
+  {
+    "titulo": "Misión: mecánica corporal",
+    "descripcion": "Resuelve retos para reforzar los principios de mecánica corporal en enfermería.",
+    "tema": "Mecánica corporal",
+    "estudiante": "Alumno 4",
+    "asignatura": "Fundamentos de Enfermería",
+    "ruta": "./actividades-interactivas/04-mecanica-corporal/index.html"
+  },
+  {
+    "titulo": "Actividad de RCP",
+    "descripcion": "Practica y repasa conocimientos relacionados con la reanimación cardiopulmonar.",
+    "tema": "RCP",
+    "estudiante": "Alumno 5",
+    "asignatura": "Urgencias",
+    "ruta": "./actividades-interactivas/05-rcp/index.html"
+  },
+  {
+    "titulo": "Lavado de manos",
+    "descripcion": "Refuerza los pasos y conceptos fundamentales de la higiene de manos.",
+    "tema": "Higiene de manos",
+    "estudiante": "Alumno 6",
+    "asignatura": "Fundamentos de Enfermería",
+    "ruta": "./actividades-interactivas/06-lavado-de-manos/index.html"
+  },
+  {
+    "titulo": "Reto de signos vitales",
+    "descripcion": "Pon a prueba tus conocimientos sobre la valoración de los signos vitales.",
+    "tema": "Signos vitales",
+    "estudiante": "Alumno 7",
+    "asignatura": "Fundamentos de Enfermería",
+    "ruta": "./actividades-interactivas/07-signos-vitales/index.html"
+  },
+  {
+    "titulo": "Pérdidas insensibles en adultos",
+    "descripcion": "Resuelve ejercicios relacionados con el cálculo de pérdidas insensibles.",
+    "tema": "Balance de líquidos",
+    "estudiante": "Alumno 8",
+    "asignatura": "Enfermería",
+    "ruta": "./actividades-interactivas/08-perdidas-insensibles-adultos/index.html"
+  },
+  {
+    "titulo": "Calculadora nefrológica",
+    "descripcion": "Practica cálculos de ultrafiltración e ingesta de líquidos.",
+    "tema": "Diálisis",
+    "estudiante": "Alumno 9",
+    "asignatura": "Enfermería médico-quirúrgica",
+    "ruta": "./actividades-interactivas/09-formulas-de-dialisis/index.html"
+  },
+  {
+    "titulo": "Tendido de cama",
+    "descripcion": "Repasa los elementos y procedimientos relacionados con el tendido de cama hospitalaria.",
+    "tema": "Tendido de cama",
+    "estudiante": "Alumno 10",
+    "asignatura": "Fundamentos de Enfermería",
+    "ruta": "./actividades-interactivas/10-tendido-de-cama/index.html"
+  },
+  {
+    "titulo": "Las 9 regiones anatómicas del abdomen",
+    "descripcion": "Identifica y practica la localización de las nueve regiones anatómicas abdominales.",
+    "tema": "Anatomía",
+    "estudiante": "Alumno 12",
+    "asignatura": "Anatomía y Enfermería",
+    "ruta": "./actividades-interactivas/12-cavidades-abdominales/cavidades-abdominales.html"
+  }
+]
