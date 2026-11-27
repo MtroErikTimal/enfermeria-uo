@@ -22,3 +22,433 @@
   </main>
 </body>
 </html>
+
+!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego: Lavado correcto de manos</title>
+<style>
+* {
+ box-sizing: border-box;
+}
+body {
+ margin: 0;
+ font-family: Arial, sans-serif;
+ background: linear-gradient(135deg, #dff6ff, #e8fff0);
+ color: #263746;
+}
+header {
+ background: #087e8b;
+ color: white;
+ text-align: center;
+ padding: 25px 15px;
+}
+header h1 {
+ margin: 0 0 10px;
+}
+.container {
+ max-width: 950px;
+ margin: 25px auto;
+ padding: 20px;
+}
+.instructions {
+ background: white;
+ padding: 18px;
+ border-radius: 14px;
+ margin-bottom: 20px;
+ box-shadow: 0 3px 10px #0001;
+}
+.instructions h2 {
+ color: #087e8b;
+}
+#cards {
+ display: flex;
+ flex-direction: column;
+ gap: 12px;
+}
+.card {
+ background: white;
+ padding: 15px;
+ border-radius: 12px;
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ border: 2px solid #cde5e8;
+ cursor: grab;
+ transition: 0.2s;
+}
+.card:hover {
+ transform: translateY(-2px);
+ border-color: #087e8b;
+}
+.card.dragging {
+ opacity: 0.4;
+}
+.card.correct {
+ background: #d8f8df;
+ border: 2px solid #24a148;
+}
+.card.incorrect {
+ background: #ffe0e0;
+ border: 2px solid #e53935;
+}
+.number {
+ background: #087e8b;
+ color: white;
+ min-width: 35px;
+ height: 35px;
+ border-radius: 50%;
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ font-weight: bold;
+}
+.card-text {
+ flex: 1;
+ font-weight: bold;
+}
+.feedback {
+ font-size: 13px;
+ margin-top: 5px;
+ font-weight: normal;
+}
+.move-buttons {
+ display: flex;
+ gap: 5px;
+}
+.move-buttons button {
+ border: none;
+ padding: 8px;
+ border-radius: 7px;
+ cursor: pointer;
+ background: #e1f1f3;
+}
+button {
+ font-size: 14px;
+}
+.main-buttons {
+ display: flex;
+ justify-content: center;
+ flex-wrap: wrap;
+ gap: 12px;
+ margin-top: 25px;
+}
+.main-buttons button {
+ padding: 13px 22px;
+ border: none;
+ border-radius: 10px;
+ font-weight: bold;
+ cursor: pointer;
+}
+.check {
+ background: #087e8b;
+ color: white;
+}
+.restart {
+ background: #ffb703;
+ color: #263746;
+}
+#results {
+ display: none;
+ background: white;
+ padding: 22px;
+ margin-top: 25px;
+ border-radius: 14px;
+ box-shadow: 0 3px 10px #0001;
+}
+#results h2 {
+ color: #087e8b;
+}
+.result-item {
+ padding: 10px;
+ margin: 8px 0;
+ border-radius: 8px;
+}
+.result-correct {
+ background: #d8f8df;
+}
+.result-wrong {
+ background: #ffe0e0;
+}
+.score {
+ text-align: center;
+ font-size: 22px;
+ font-weight: bold;
+ color: #087e8b;
+}
+footer {
+ text-align: center;
+ padding: 20px;
+ color: #52666b;
+ font-size: 13px;
+}
+@media(max-width: 600px) {
+ .card {
+ flex-wrap: wrap;
+ }
+ .move-buttons {
+ margin-left: auto;
+ }
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>🧼 ¡MANOS LIMPIAS!</h1>
+ <p>Juego interactivo: Ordena los pasos del lavado de manos</p>
+</header>
+<div class="container">
+ <section class="instructions">
+ <h2>📋 Instrucciones</h2>
+ <p>
+ Tu misión es ordenar correctamente las tarjetas
+ para realizar un lavado de manos adecuado.
+ </p>
+ <p>
+ 🖱️ Arrastra las tarjetas para acomodarlas o utiliza
+ las flechas para cambiar su posición.
+ </p>
+ <p>
+ ✅ Cuando termines, presiona el botón
+ <b>Comprobar respuestas</b>.
+ </p>
+ <p>
+ 🟢 Verde = Correcto | 🔴 Rojo = Incorrecto
+ </p>
+ </section>
+ <h2>👐 Ordena los pasos del lavado de manos</h2>
+ <div id="cards"></div>
+ <div class="main-buttons">
+ <button class="check" onclick="checkAnswers()">
+ ✅ Comprobar respuestas
+ </button>
+ <button class="restart" onclick="restartGame()">
+ 🔄 Volver a jugar
+ </button>
+ </div>
+ <section id="results">
+ <h2>📊 Resultados del juego</h2>
+ <p class="score" id="score"></p>
+ <p id="message"></p>
+ <h3>📚 Revisión de respuestas:</h3>
+ <div id="review"></div>
+ </section>
+</div>
+<footer>
+ Juego educativo de enfermería | Higiene de manos
+ <br>
+ Basado en la técnica de lavado de manos de la OMS.
+</footer>
+<script>
+// PASOS CORRECTOS DEL LAVADO DE MANOS
+const steps = [
+ {
+ id: 1,
+ text: "Mojar las manos con agua."
+ },
+ {
+ id: 2,
+ text: "Aplicar suficiente jabón para cubrir toda la superficie de las 
+manos."
+ },
+ {
+ id: 3,
+ text: "Frotar las palmas de las manos entre sí."
+ },
+ {
+ id: 4,
+ text: "Frotar la palma derecha contra el dorso de la mano izquierda y 
+viceversa, entrelazando los dedos."
+ },
+ {
+ id: 5,
+ text: "Frotar las palmas de las manos entre sí, con los dedos 
+entrelazados."
+ },
+ {
+ id: 6,
+ text: "Frotar el dorso de los dedos de una mano contra la palma de la 
+mano opuesta."
+ },
+ {
+ id: 7,
+ text: "Frotar cada pulgar mediante movimientos de rotación."
+ },
+ {
+ id: 8,
+ text: "Frotar las puntas de los dedos contra la palma de la mano 
+opuesta, con movimientos de rotación."
+ },
+ {
+ id: 9,
+ text: "Enjuagar las manos con abundante agua."
+ },
+ {
+ id: 10,
+ text: "Secar las manos con una toalla desechable."
+ },
+ {
+ id: 11,
+ text: "Cerrar el grifo utilizando la toalla desechable."
+ }
+];
+let cards = [];
+let checked = false;
+let draggedIndex = null;
+// MEZCLAR LAS TARJETAS
+function shuffle(array) {
+ let result = [...array];
+ for (let i = result.length - 1; i > 0; i--) {
+ const j = Math.floor(Math.random() * (i + 1));
+ [result[i], result[j]] = [result[j], result[i]];
+ }
+ return result;
+}
+// INICIAR EL JUEGO
+function restartGame() {
+ cards = shuffle(steps);
+ checked = false;
+ document.getElementById("results").style.display = "none";
+ renderCards();
+}
+// MOSTRAR LAS TARJETAS
+function renderCards() {
+ const container = document.getElementById("cards");
+ container.innerHTML = "";
+ cards.forEach((card, index) => {
+ const div = document.createElement("div");
+ div.className = "card";
+ div.draggable = !checked;
+ div.tabIndex = checked ? -1 : 0;
+ div.setAttribute("role", "listitem");
+ if (checked) {
+ const isCorrect = card.id === index + 1;
+ div.classList.add(
+ isCorrect ? "correct" : "incorrect"
+ );
+ }
+ div.innerHTML = `
+ <div class="number">${index + 1}</div>
+ <div class="card-text">
+ ${card.text}
+ ${checked ? `
+ <div class="feedback">
+ ${card.id === index + 1
+ ? "✅ ¡Respuesta correcta!"
+ : "❌ Respuesta incorrecta. Esta tarjeta debe ir 
+en la posición " + card.id + "."}
+ </div>
+ ` : ""}
+ </div>
+ <div class="move-buttons">
+ <button onclick="moveCard(${index}, -1)"
+ ${index === 0 || checked ? "disabled" : ""}>
+ ⬆️
+ </button>
+ <button onclick="moveCard(${index}, 1)"
+ ${index === cards.length - 1 || checked ? "disabled" : 
+""}>
+ ⬇️
+ </button>
+ </div>
+ `;
+ div.addEventListener("keydown", (event) => {
+ if (checked) return;
+ if (event.key === "ArrowUp") {
+ event.preventDefault();
+ moveCard(index, -1);
+ }
+ if (event.key === "ArrowDown") {
+ event.preventDefault();
+ moveCard(index, 1);
+ }
+ });
+ div.addEventListener("dragstart", () => {
+ if (checked) return;
+ draggedIndex = index;
+ div.classList.add("dragging");
+ });
+ div.addEventListener("dragend", () => {
+ div.classList.remove("dragging");
+ });
+ div.addEventListener("dragover", (event) => {
+ event.preventDefault();
+ });
+ div.addEventListener("drop", (event) => {
+ event.preventDefault();
+ if (checked || draggedIndex === null) return;
+ const draggedCard = cards.splice(draggedIndex, 1)[0];
+ cards.splice(index, 0, draggedCard);
+ draggedIndex = null;
+ renderCards();
+ });
+ container.appendChild(div);
+ });
+}
+// MOVER TARJETAS CON FLECHAS
+function moveCard(index, direction) {
+ if (checked) return;
+ const newIndex = index + direction;
+ if (newIndex < 0 || newIndex >= cards.length) return;
+ [cards[index], cards[newIndex]] =
+ [cards[newIndex], cards[index]];
+ renderCards();
+}
+// COMPROBAR LAS RESPUESTAS
+function checkAnswers() {
+ if (checked) return;
+ checked = true;
+ let correct = 0;
+ const review = document.getElementById("review");
+ review.innerHTML = "";
+ cards.forEach((card, index) => {
+ const isCorrect = card.id === index + 1;
+ if (isCorrect) {
+ correct++;
+ }
+ const item = document.createElement("div");
+ item.className = "result-item " +
+ (isCorrect ? "result-correct" : "result-wrong");
+ item.innerHTML = `
+ <b>${isCorrect ? "✅ CORRECTO" : "❌ INCORRECTO"}</b>
+ <br>
+ Tu posición: ${index + 1}
+ <br>
+ ${card.text}
+ <br>
+ ${isCorrect
+ ? "¡Muy bien! Este paso está en el lugar correcto."
+ : "Respuesta correcta: posición " + card.id + "."}
+ `;
+ review.appendChild(item);
+ });
+ const errors = steps.length - correct;
+ document.getElementById("score").textContent =
+ correct + " / " + steps.length + " aciertos";
+ let message = "";
+ if (correct === 11) {
+ message = "🏆 ¡Excelente! Ordenaste todos los pasos correctamente.";
+ } else if (correct >= 8) {
+ message = "👏 ¡Muy buen trabajo! Solo necesitas repasar algunos 
+pasos.";
+ } else if (correct >= 5) {
+ message = "📖 ¡Vas por buen camino! Sigue practicando.";
+ } else {
+ message = "💡 ¡No te preocupes! Revisa las respuestas y vuelve a 
+intentarlo.";
+ }
+ document.getElementById("message").innerHTML =
+ message + "<br>❌ Errores: " + errors;
+ document.getElementById("results").style.display = "block";
+ renderCards();
+ document.getElementById("results").scrollIntoView({
+ behavior: "smooth"
+ });
+}
+// COMENZAR AUTOMÁTICAMENTE
+restartGame();
+</script>
+</body>
+</html>
