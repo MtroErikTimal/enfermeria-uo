@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -46,84 +47,109 @@ header h1 {
     color: #087e8b;
 }
 
-#cards {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+.board,
+.tray {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
 }
 
-.card {
+.slot {
+    position: relative;
+    min-height: 170px;
+    padding: 18px 10px 10px;
     background: white;
-    padding: 15px;
+    border: 2px dashed #7bb9c0;
     border-radius: 12px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    border: 2px solid #cde5e8;
-    cursor: grab;
     transition: 0.2s;
 }
 
-.card:hover {
-    transform: translateY(-2px);
+.slot.drag-over {
+    background: #e7f8fa;
     border-color: #087e8b;
 }
 
-.card.dragging {
-    opacity: 0.4;
+.tray.drag-over {
+    border-color: #087e8b;
+    background: #d9f1f3;
 }
 
-.card.correct {
+.slot.correct {
     background: #d8f8df;
     border: 2px solid #24a148;
 }
 
-.card.incorrect {
+.slot.incorrect {
     background: #ffe0e0;
     border: 2px solid #e53935;
 }
 
-.number {
-    background: #087e8b;
-    color: white;
-    min-width: 35px;
-    height: 35px;
+.slot-number {
+    position: absolute;
+    top: 7px;
+    left: 8px;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     display: flex;
     justify-content: center;
     align-items: center;
+    background: #087e8b;
+    color: white;
     font-weight: bold;
 }
 
-.card-text {
-    flex: 1;
-    font-weight: bold;
-}
-
-.card-image {
-    width: 140px;
-    height: 140px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
-.feedback {
-    font-size: 13px;
-    margin-top: 5px;
-    font-weight: normal;
-}
-
-.move-buttons {
+.empty-slot {
     display: flex;
-    gap: 5px;
+    justify-content: center;
+    align-items: center;
+    min-height: 130px;
+    color: #638187;
+    font-size: 14px;
 }
 
-.move-buttons button {
-    border: none;
+.tray {
+    margin-top: 12px;
+    padding: 16px;
+    background: #eaf7f8;
+    border: 2px solid #cde5e8;
+    border-radius: 14px;
+}
+
+.image-tile {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 130px;
     padding: 8px;
-    border-radius: 7px;
-    cursor: pointer;
-    background: #e1f1f3;
+    background: white;
+    border: 2px solid #cde5e8;
+    border-radius: 10px;
+    cursor: grab;
+    transition: 0.2s;
+}
+
+.image-tile:hover {
+    border-color: #087e8b;
+    transform: translateY(-2px);
+}
+
+.image-tile.selected {
+    border: 3px solid #087e8b;
+    box-shadow: 0 0 0 3px #087e8b33;
+}
+
+.image-tile.dragging {
+    opacity: 0.4;
+}
+
+.image-tile img {
+    display: block;
+    width: 100%;
+    height: 130px;
+    object-fit: contain;
+    pointer-events: none;
 }
 
 button {
@@ -198,17 +224,13 @@ footer {
 }
 
 @media(max-width: 600px) {
-    .card {
-        flex-wrap: wrap;
+    .board,
+    .tray {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .card-image {
-        width: 110px;
-        height: 110px;
-    }
-
-    .move-buttons {
-        margin-left: auto;
+    .slot {
+        min-height: 145px;
     }
 }
 </style>
@@ -225,26 +247,15 @@ footer {
 
     <section class="instructions">
         <h2>📋 Instrucciones</h2>
-        <p>
-            Tu misión es ordenar correctamente las tarjetas
-            para realizar un lavado de manos adecuado.
-        </p>
-        <p>
-            🖱️ Arrastra las tarjetas para acomodarlas o utiliza
-            las flechas para cambiar su posición.
-        </p>
-        <p>
-            ✅ Cuando termines, presiona el botón
-            <b>Comprobar respuestas</b>.
-        </p>
-        <p>
-            🟢 Verde = Correcto | 🔴 Rojo = Incorrecto
-        </p>
+        <p>Arrastra cada imagen a la casilla con el número del paso correcto. También puedes tocar una imagen y luego su casilla.</p>
     </section>
 
-    <h2>👐 Ordena los pasos del lavado de manos</h2>
+    <h2>👐 Coloca las imágenes en el orden correcto</h2>
 
-    <div id="cards"></div>
+    <div id="board" class="board" aria-label="Casillas para ordenar los pasos"></div>
+
+    <h2>Imágenes para ordenar</h2>
+    <div id="cards" class="tray" aria-label="Imágenes disponibles"></div>
 
     <div class="main-buttons">
         <button class="check" onclick="checkAnswers()">
@@ -335,8 +346,9 @@ const steps = [
 ];
 
 let cards = [];
+let placements = [];
 let checked = false;
-let draggedIndex = null;
+let selectedCardId = null;
 
 // MEZCLAR LAS TARJETAS
 
@@ -356,110 +368,187 @@ function shuffle(array) {
 
 function restartGame() {
     cards = shuffle(steps);
+    placements = Array(steps.length).fill(null);
     checked = false;
+    selectedCardId = null;
 
     document.getElementById("results").style.display = "none";
 
     renderCards();
 }
 
-// MOSTRAR LAS TARJETAS
-
-function renderCards() {
-    const container = document.getElementById("cards");
-
-    container.innerHTML = "";
-
-    cards.forEach((card, index) => {
-
-        const div = document.createElement("div");
-
-        div.className = "card";
-        div.draggable = !checked;
-
-        if (checked) {
-            const isCorrect = card.id === index + 1;
-
-            div.classList.add(
-                isCorrect ? "correct" : "incorrect"
-            );
-        }
-
-        div.innerHTML = `
-            <div class="number">${index + 1}</div>
-
-            <img class="card-image" src="${card.image}" alt="${card.text}">
-
-            <div class="card-text">
-                ${card.text}
-
-                ${checked ? `
-                    <div class="feedback">
-                        ${card.id === index + 1
-                            ? "✅ ¡Respuesta correcta!"
-                            : "❌ Respuesta incorrecta. Esta tarjeta debe ir en la posición " + card.id + "."}
-                    </div>
-                ` : ""}
-            </div>
-
-            <div class="move-buttons">
-                <button onclick="moveCard(${index}, -1)"
-                    ${index === 0 || checked ? "disabled" : ""}>
-                    ⬆️
-                </button>
-
-                <button onclick="moveCard(${index}, 1)"
-                    ${index === cards.length - 1 || checked ? "disabled" : ""}>
-                    ⬇️
-                </button>
-            </div>
-        `;
-
-        div.addEventListener("dragstart", () => {
-            if (checked) return;
-            draggedIndex = index;
-            div.classList.add("dragging");
-        });
-
-        div.addEventListener("dragend", () => {
-            div.classList.remove("dragging");
-        });
-
-        div.addEventListener("dragover", (event) => {
-            event.preventDefault();
-        });
-
-        div.addEventListener("drop", (event) => {
-            event.preventDefault();
-
-            if (checked || draggedIndex === null) return;
-
-            const draggedCard = cards.splice(draggedIndex, 1)[0];
-
-            cards.splice(index, 0, draggedCard);
-
-            draggedIndex = null;
-
-            renderCards();
-        });
-
-        container.appendChild(div);
-    });
-}
-
-// MOVER TARJETAS CON FLECHAS
-
-function moveCard(index, direction) {
+function selectCard(cardId) {
     if (checked) return;
 
-    const newIndex = index + direction;
-
-    if (newIndex < 0 || newIndex >= cards.length) return;
-
-    [cards[index], cards[newIndex]] =
-        [cards[newIndex], cards[index]];
-
+    selectedCardId = selectedCardId === cardId ? null : cardId;
     renderCards();
+}
+
+function placeCard(cardId, targetIndex) {
+    if (checked) return;
+
+    const sourceIndex = placements.indexOf(cardId);
+
+    if (sourceIndex === targetIndex) {
+        selectedCardId = null;
+        renderCards();
+        return;
+    }
+
+    const displacedCardId = placements[targetIndex];
+
+    if (sourceIndex !== -1) {
+        placements[sourceIndex] = displacedCardId;
+    }
+
+    placements[targetIndex] = cardId;
+    selectedCardId = null;
+    renderCards();
+}
+
+function handleDrop(event, targetIndex) {
+    event.preventDefault();
+
+    if (checked) return;
+
+    const cardId = Number(event.dataTransfer.getData("text/plain"));
+
+    if (!steps.some((step) => step.id === cardId)) return;
+
+    placeCard(cardId, targetIndex);
+}
+
+// MOSTRAR EL TABLERO Y LAS IMÁGENES DISPONIBLES
+
+function renderCards() {
+    const board = document.getElementById("board");
+    const tray = document.getElementById("cards");
+
+    board.innerHTML = "";
+    tray.innerHTML = "";
+
+    placements.forEach((cardId, index) => {
+        const slot = document.createElement("div");
+        const card = steps.find((step) => step.id === cardId);
+
+        if (checked) {
+            slot.className = "slot " +
+                (cardId === index + 1 ? "correct" : "incorrect");
+        } else {
+            slot.className = "slot";
+        }
+
+        const number = document.createElement("div");
+        number.className = "slot-number";
+        number.textContent = index + 1;
+        slot.appendChild(number);
+
+        if (card) {
+            slot.appendChild(createImageTile(card));
+        } else {
+            const placeholder = document.createElement("div");
+            placeholder.className = "empty-slot";
+            placeholder.textContent = "Suelta aquí";
+            slot.appendChild(placeholder);
+        }
+
+        slot.addEventListener("click", () => {
+            if (selectedCardId !== null) {
+                placeCard(selectedCardId, index);
+            } else if (placements[index] !== null) {
+                selectCard(placements[index]);
+            }
+        });
+
+        slot.addEventListener("dragover", (event) => {
+            if (!checked) {
+                event.preventDefault();
+                slot.classList.add("drag-over");
+            }
+        });
+
+        slot.addEventListener("dragleave", () => {
+            slot.classList.remove("drag-over");
+        });
+
+        slot.addEventListener("drop", (event) => {
+            slot.classList.remove("drag-over");
+            handleDrop(event, index);
+        });
+
+        board.appendChild(slot);
+    });
+
+    cards.forEach((card) => {
+        if (placements.includes(card.id)) return;
+        tray.appendChild(createImageTile(card));
+    });
+
+    tray.ondragover = (event) => {
+        if (!checked) {
+            event.preventDefault();
+            tray.classList.add("drag-over");
+        }
+    };
+
+    tray.ondragleave = () => {
+        tray.classList.remove("drag-over");
+    };
+
+    tray.ondrop = (event) => {
+        event.preventDefault();
+        tray.classList.remove("drag-over");
+
+        if (checked) return;
+
+        const cardId = Number(event.dataTransfer.getData("text/plain"));
+        const sourceIndex = placements.indexOf(cardId);
+
+        if (sourceIndex !== -1) {
+            placements[sourceIndex] = null;
+            selectedCardId = null;
+            renderCards();
+        }
+    };
+}
+
+function createImageTile(card) {
+    const tile = document.createElement("div");
+    const image = document.createElement("img");
+
+    tile.className = "image-tile";
+    tile.draggable = !checked;
+
+    if (selectedCardId === card.id) {
+        tile.classList.add("selected");
+    }
+
+    image.src = card.image;
+    image.alt = card.text;
+    tile.appendChild(image);
+
+    tile.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const targetIndex = placements.indexOf(card.id);
+
+        if (selectedCardId !== null && targetIndex !== -1) {
+            placeCard(selectedCardId, targetIndex);
+        } else {
+            selectCard(card.id);
+        }
+    });
+
+    tile.addEventListener("dragstart", (event) => {
+        event.dataTransfer.setData("text/plain", String(card.id));
+        event.dataTransfer.effectAllowed = "move";
+        tile.classList.add("dragging");
+    });
+
+    tile.addEventListener("dragend", () => {
+        tile.classList.remove("dragging");
+    });
+
+    return tile;
 }
 
 function playMelody(notes) {
@@ -512,9 +601,9 @@ function checkAnswers() {
 
     review.innerHTML = "";
 
-    cards.forEach((card, index) => {
-
-        const isCorrect = card.id === index + 1;
+    placements.forEach((cardId, index) => {
+        const card = steps.find((step) => step.id === cardId);
+        const isCorrect = cardId === index + 1;
 
         if (isCorrect) {
             correct++;
@@ -528,13 +617,15 @@ function checkAnswers() {
         item.innerHTML = `
             <b>${isCorrect ? "✅ CORRECTO" : "❌ INCORRECTO"}</b>
             <br>
-            Tu posición: ${index + 1}
+            Casilla: ${index + 1}
             <br>
-            ${card.text}
+            ${card ? card.text : "No colocaste una imagen en esta casilla."}
             <br>
             ${isCorrect
                 ? "¡Muy bien! Este paso está en el lugar correcto."
-                : "Respuesta correcta: posición " + card.id + "."}
+                : card
+                    ? "Esta imagen corresponde a la casilla " + card.id + "."
+                    : "La imagen correcta para esta casilla no fue colocada."}
         `;
 
         review.appendChild(item);
@@ -577,4 +668,3 @@ restartGame();
 
 </body>
 </html>
-  
