@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#8561d7">
+<title>Super Enfermería | 8 Acciones Esenciales</title>
+
+<style>
+:root{
+ --purple:#8561d7;
+ --dark:#5c419f;
+ --pink:#ff82b2;
+ --blue:#75d5f5;
+ --green:#75dca8;
+ --yellow:#ffdc78;
+ --background:#f7f3ff;
+ --text:#49385f;
+ --white:#fff;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ font-family:Arial,Helvetica,sans-serif;
+ color:var(--text);
+ background:linear-gradient(135deg,#f7f2ff,#eafaff,#fff0f7);
+}
+button{font-family:inherit;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:scale(.97)}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ flex-wrap:wrap;gap:10px;padding:14px 5%;
+}
+.logo{font-size:17px;font-weight:900;color:var(--dark)}
+.sound{
+ background:white;color:var(--dark);border:0;
+ padding:11px 15px;border-radius:25px;font-weight:bold;
+}
+main{width:min(1000px,95%);margin:auto;padding:12px 0 30px}
+.page{display:none}
+.page.active{display:block;animation:appear .35s}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.panel,.card,.mission{
+ background:white;border-radius:25px;padding:22px;
+ box-shadow:0 8px 25px #ded5f5;margin-bottom:16px;
+}
+.hero{text-align:center;overflow:hidden}
+.mascot{font-size:clamp(75px,14vw,130px);display:block;animation:bounce 2s infinite}
+@keyframes bounce{50%{transform:translateY(-12px) rotate(3deg)}}
+h1{color:var(--purple);font-size:clamp(27px,5vw,43px);text-align:center}
+h2{color:var(--dark)}
+p{line-height:1.65}
+.btn{
+ border:0;padding:14px 20px;border-radius:17px;
+ font-weight:bold;color:white;font-size:16px;
+ box-shadow:0 4px 12px #ddd;
+}
+.purple{background:var(--purple)}
+.pink{background:var(--pink)}
+.blue{background:#45b9e9}
+.green{background:#47bd8c}
+.yellow{background:var(--yellow);color:#5a451a}
+.white{
+ background:white;color:var(--dark);border:2px solid #eee5ff;
+ padding:12px 18px;border-radius:15px;font-weight:bold;
+}
+.buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:20px 0}
+.buttons .btn{flex:1;min-width:180px}
+.info{background:#f1f8ff;border-radius:17px;padding:16px;line-height:1.6}
+.progressBox{background:white;border-radius:16px;padding:14px;margin:14px 0}
+.progress{height:14px;background:#eee;border-radius:20px;overflow:hidden;margin-top:8px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--purple),var(--blue));transition:.4s}
+.stats{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{background:#fff3d3;padding:10px 15px;border-radius:25px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.option{
+ background:#f4f0ff;color:var(--text);border:3px solid transparent;
+ border-radius:17px;padding:15px;font-size:16px;min-height:70px;line-height:1.4;
+}
+.option:hover{background:#e8e0ff}
+.option.good{background:#ddffed;border-color:#56c990}
+.option.bad{background:#ffe3ef;border-color:#ff82b2}
+.option:disabled{transform:none;cursor:default}
+.feedback{display:none;padding:14px;border-radius:15px;margin:14px 0;line-height:1.6}
+.feedback.show{display:block}
+.feedback.good{background:#e0ffef;color:#276847}
+.feedback.bad{background:#fff0f5;color:#92415f}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:15px}
+.nav button{flex:1}
+.lessonEmoji,.bigEmoji{font-size:70px;text-align:center;display:block}
+.lessonCard{line-height:1.7}
+.room{
+ background:linear-gradient(#dff5ff,#f7f5ff);
+ border:4px solid white;border-radius:23px;padding:15px;
+ display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+}
+.risk{
+ min-height:120px;background:white;border:3px solid #ddd;border-radius:17px;
+ padding:12px;font-size:16px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:6px;
+}
+.risk.found{background:#d8ffea;border-color:#56c990}
+.risk.safe{background:#e5f8ff;border-color:#70cfff}
+.risk:disabled{cursor:default;transform:none}
+.small{font-size:14px;color:#81749a}
+.finishPanel{text-align:center;background:linear-gradient(135deg,#fff,#fff0fa,#effbff)}
+.finalNurse{font-size:clamp(90px,20vw,150px);display:block;animation:dance 1s infinite alternate}
+@keyframes dance{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+.balloon{
+ position:fixed;bottom:-80px;font-size:35px;pointer-events:none;
+ animation:rise 5s linear forwards;z-index:30;
+}
+@keyframes rise{0%{opacity:0}10%{opacity:1}100%{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+footer{text-align:center;color:#8b7ca6;font-size:13px;padding:20px}
+@media(max-width:600px){
+ header{justify-content:center}
+ .panel,.card,.mission{padding:17px}
+ .grid,.room{grid-template-columns:1fr}
+ .buttons .btn,.nav button{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">🩺 SUPER ENFERMERÍA</div>
+ <button class="sound" id="soundButton" onclick="toggleSound()">🔊 Sonido activado</button>
+</header>
+
+<main>
+
+<!-- PORTADA -->
+<section class="page active" id="home">
+ <div class="panel hero">
+  <span class="mascot">👩🏻‍⚕️💜</span>
+  <h1>¡Super Enfermería!</h1>
+  <h2>Las 8 Acciones Esenciales</h2>
+  <p>¡Completa misiones, encuentra riesgos, toma decisiones y protege a los pacientes!</p>
+  <div class="buttons">
+   <button class="btn purple" onclick="openLessons()">📚 Aprender</button>
+   <button class="btn pink" onclick="startGame()">🎮 ¡Jugar misiones!</button>
+  </div>
+  <div class="info">
+   🌟 <b>Tu misión:</b> ganar estrellas realizando actividades relacionadas
+   con la seguridad del paciente. ¡Cada misión te acerca a convertirte
+   en un héroe de la salud!
+  </div>
+ </div>
+</section>
+
+<!-- APRENDIZAJE -->
+<section class="page" id="learn">
+ <h1>📚 Aprende las 8 acciones</h1>
+ <div class="progressBox">
+  <b id="lessonCounter">Acción 1 de 8</b>
+  <div class="progress"><div class="fill" id="lessonFill"></div></div>
+ </div>
+ <div class="card lessonCard">
+  <span class="lessonEmoji" id="lessonEmoji"></span>
+  <h2 id="lessonTitle"></h2>
+  <p id="lessonDesc"></p>
+  <div class="info"><b>🩺 Ejemplo:</b><p id="lessonExample"></p></div>
+  <div class="info" style="background:#fff5d9"><b>💡 Recuerda:</b><p id="lessonTip"></p></div>
+ </div>
+ <div class="nav">
+  <button class="white" onclick="prevLesson()">⬅️ Anterior</button>
+  <button class="white" onclick="home()">🏠 Inicio</button>
+  <button class="btn purple" onclick="nextLesson()">Siguiente ➡️</button>
+ </div>
+</section>
+
+<!-- MAPA DE MISIONES -->
+<section class="page" id="hub">
+ <h1>🎯 Centro de misiones</h1>
+ <div class="panel hero">
+  <span class="mascot">🦸🏻‍♀️🩺</span>
+  <h2>¡Elige tu misión!</h2>
+  <p>Completa las actividades para ganar puntos y estrellas.</p>
+  <div class="badge">⭐ Puntos: <span id="hubScore">0</span></div>
+ </div>
+ <div class="grid">
+  <button class="option" onclick="startMatch()">
+   <span class="bigEmoji">🧩</span><b>Misión 1</b><br>Une símbolo y acción
+  </button>
+  <button class="option" onclick="startRoom()">
+   <span class="bigEmoji">🔎</span><b>Misión 2</b><br>Detecta los riesgos
+  </button>
+  <button class="option" onclick="startDecisions()">
+   <span class="bigEmoji">🩺</span><b>Misión 3</b><br>Decisiones de enfermería
+  </button>
+  <button class="option" onclick="startFinal()">
+   <span class="bigEmoji">🏆</span><b>Misión final</b><br>Reto de seguridad
+  </button>
+ </div>
+ <div class="nav">
+  <button class="white" onclick="home()">🏠 Inicio</button>
+  <button class="btn pink" onclick="showFinish()">🎉 Terminar juego</button>
+ </div>
+</section>
+
+<!-- ACTIVIDAD -->
+<section class="page" id="activity">
+ <h1 id="activityHeading">🎮 Misión</h1>
+ <div class="progressBox">
+  <div class="stats">
+   <b id="activityCounter">Reto</b>
+   <span class="badge">⭐ <span id="gameScore">0</span></span>
+  </div>
+  <div class="progress"><div class="fill" id="activityFill"></div></div>
+ </div>
+ <div class="mission">
+  <div id="activityContent"></div>
+  <div class="feedback" id="activityFeedback"></div>
+  <div class="nav">
+   <button class="white" onclick="goHub()">🎯 Misiones</button>
+   <button class="btn purple" id="activityNext" onclick="activityNext()" disabled>Siguiente ➡️</button>
+  </div>
+ </div>
+</section>
+
+<!-- FINAL -->
+<section class="page" id="finish">
+ <div class="panel hero finishPanel">
+  <span class="finalNurse">👩🏻‍⚕️🎉</span>
+  <h1>¡Felicidades!</h1>
+  <h2 id="finishTitle">¡Misión cumplida!</h2>
+  <div class="badge" style="font-size:24px;padding:16px">⭐ Puntos: <span id="finalScore">0</span></div>
+  <p id="finishText"></p>
+  <div style="font-size:40px">🎈🎊💜🩷🎊🎈</div>
+  <p>¡Gracias por aprender a proteger a los pacientes!</p>
+  <div class="buttons">
+   <button class="btn purple" onclick="startGame()">🔄 Jugar otra vez</button>
+   <button class="btn pink" onclick="openLessons()">📚 Repasar</button>
+   <button class="white" onclick="home()">🏠 Inicio</button>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer>Material educativo de enfermería · Seguridad del paciente 💜</footer>
+
+<script>
+/* ========== SONIDOS GENERADOS ========== */
+let sound=true,ctx;
+
+function tone(f=600,d=.14){
+ if(!sound)return;
+ try{
+  ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==="suspended")ctx.resume();
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=f;
+  o.type="sine";
+  g.gain.setValueAtTime(.12,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);
+  o.connect(g);g.connect(ctx.destination);
+  o.start();o.stop(ctx.currentTime+d);
+ }catch(e){}
+}
+function happy(){tone(660);setTimeout(()=>tone(880),130)}
+function errorTone(){tone(250,.22)}
+function victory(){[523,659,784,1046].forEach((n,i)=>setTimeout(()=>tone(n,.3),i*150))}
+function toggleSound(){
+ sound=!sound;
+ document.getElementById("soundButton").textContent=sound?"🔊 Sonido activado":"🔇 Sonido apagado";
+ if(sound)tone(700);
+}
+
+/* ========== NAVEGACIÓN ========== */
+function page(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function home(){page("home");tone(450)}
+function goHub(){page("hub");updateScore();tone(500)}
+function startGame(){score=0;updateScore();page("hub");tone(700)}
+
+/* ========== LAS 8 ACCIONES ========== */
+const actions=[
+ {e:"🪪",n:"Identificación correcta del paciente",
+ d:"Confirmar la identidad del paciente con al menos dos identificadores válidos, como nombre completo y fecha de nacimiento, antes de procedimientos o atención.",
+ x:"Verificar los datos del brazalete y compararlos con la información del expediente y la solicitud.",
+ t:"No identificar únicamente por habitación o cama."},
+ {e:"🗣️",n:"Comunicación efectiva",
+ d:"Transmitir información clara, completa y oportuna entre profesionales y pacientes; confirmar indicaciones y mensajes importantes.",
+ x:"Durante el cambio de turno comunicar el estado del paciente, tratamiento, pendientes y cambios relevantes.",
+ t:"Confirmar que la información fue comprendida."},
+ {e:"💊",n:"Seguridad en la medicación",
+ d:"Prevenir errores en prescripción, preparación, dispensación, administración y seguimiento de medicamentos.",
+ x:"Revisar indicación, paciente, medicamento, dosis, vía, horario, alergias y verificaciones aplicables.",
+ t:"Ante una duda sobre una indicación, detenerse y consultar."},
+ {e:"🏥",n:"Seguridad en los procedimientos",
+ d:"Realizar verificaciones y comunicación del equipo para prevenir errores en procedimientos, incluyendo los quirúrgicos.",
+ x:"Confirmar paciente, procedimiento y sitio cuando corresponda, siguiendo las listas y protocolos institucionales.",
+ t:"Participar en las verificaciones y pausa de seguridad."},
+ {e:"🧼",n:"Prevención de infecciones",
+ d:"Aplicar higiene de manos, precauciones estándar, equipo de protección y limpieza de material y superficies.",
+ x:"Realizar higiene de manos en los momentos indicados y mantener técnicas de asepsia.",
+ t:"La higiene de manos es fundamental para prevenir infecciones."},
+ {e:"🚶",n:"Prevención de caídas",
+ d:"Identificar factores de riesgo y aplicar medidas individualizadas de prevención.",
+ x:"Mantener el entorno despejado, orientar al paciente, facilitar el timbre y apoyar la movilidad según valoración.",
+ t:"Adaptar la prevención a cada paciente."},
+ {e:"🛏️",n:"Prevención de lesiones por presión",
+ d:"Valorar la piel y factores de riesgo; promover movilización, cambios de posición y cuidado de la humedad conforme al plan individual.",
+ x:"Revisar la piel y realizar cuidados preventivos según valoración y plan de atención.",
+ t:"La prevención temprana ayuda a proteger la piel."},
+ {e:"📢",n:"Cultura de seguridad y gestión de riesgos",
+ d:"Identificar, comunicar y analizar riesgos e incidentes para aprender y mejorar los procesos sin buscar culpabilizar.",
+ x:"Informar una condición insegura por los canales establecidos y participar en acciones de mejora.",
+ t:"Reportar ayuda a prevenir que los incidentes se repitan."}
+];
+
+/* ========== APRENDIZAJE ========== */
+let lessonIndex=0;
+function openLessons(){lessonIndex=0;renderLesson();page("learn")}
+function renderLesson(){
+ const a=actions[lessonIndex];
+ document.getElementById("lessonCounter").textContent="Acción "+(lessonIndex+1)+" de 8";
+ document.getElementById("lessonFill").style.width=((lessonIndex+1)/8*100)+"%";
+ document.getElementById("lessonEmoji").textContent=a.e;
+ document.getElementById("lessonTitle").textContent=a.n;
+ document.getElementById("lessonDesc").textContent=a.d;
+ document.getElementById("lessonExample").textContent=a.x;
+ document.getElementById("lessonTip").textContent=a.t;
+}
+function nextLesson(){
+ if(lessonIndex<7){lessonIndex++;renderLesson();tone(600)}
+ else{startGame()}
+}
+function prevLesson(){
+ if(lessonIndex>0){lessonIndex--;renderLesson();tone(450)}
+ else home()
+}
+
+/* ========== PUNTUACIÓN ========== */
+let score=0;
+function addPoints(n){score+=n;updateScore()}
+function updateScore(){
+ document.getElementById("hubScore").textContent=score;
+ document.getElementById("gameScore").textContent=score;
+ document.getElementById("finalScore").textContent=score;
+}
+
+/* ========== CONTROL DE ACTIVIDADES ========== */
+let currentMode="",idx=0,locked=false;
+
+function beginActivity(typeKey,title){
+ currentMode=typeKey;
+ idx=0;
+ locked=false;
+ document.getElementById("activityHeading").textContent=title;
+ document.getElementById("activityNext").disabled=true;
+ document.getElementById("activityNext").style.display="inline-block";
+ const fb=document.getElementById("activityFeedback");
+ fb.className="feedback";
+ fb.textContent="";
+ document.getElementById("activityFill").style.width="0%";
+ page("activity");
+}
+function setFeedback(text,good){
+ const fb=document.getElementById("activityFeedback");
+ fb.textContent=text;
+ fb.className="feedback show "+(good?"good":"bad");
+}
+function activityNext(){
+ if(!locked)return;
+ idx++;
+ locked=false;
+ document.getElementById("activityNext").disabled=true;
+ document.getElementById("activityFeedback").className="feedback";
+ 
+ if(currentMode==="match")renderMatch();
+ else if(currentMode==="decision")renderDecision();
+ else if(currentMode==="final")renderFinal();
+}
+function missionComplete(message){
+ document.getElementById("activityContent").innerHTML=
+ `<div style="text-align:center">
+  <span class="mascot">🎉🏆</span>
+  <h2>${message}</h2>
+  <p>¡Ganaste puntos por tu esfuerzo!</p>
+  <button class="btn green" onclick="goHub()">Volver al centro de misiones</button>
+ </div>`;
+ document.getElementById("activityFeedback").className="feedback";
+ document.getElementById("activityNext").disabled=true;
+ document.getElementById("activityFill").style.width="100%";
+ addPoints(20);
+ victory();
+}
+
+/* ========== MISIÓN 1: RELACIONAR ========== */
+let matchOrder=[];
+function startMatch(){
+ beginActivity("match","🧩 Misión 1: Une símbolo y acción");
+ matchOrder=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);
+ renderMatch();
+}
+function renderMatch(){
+ if(idx>=8){missionComplete("¡Completaste la misión de parejas!");return}
+ const actionIndex=matchOrder[idx];
+ const a=actions[actionIndex];
+ document.getElementById("activityCounter").textContent="Pareja "+(idx+1)+" de 8";
+ document.getElementById("activityFill").style.width=(idx/8*100)+"%";
+ const choices=[a.n,...actions.filter(x=>x.n!==a.n).map(x=>x.n).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+ document.getElementById("activityContent").innerHTML=
+ `<div style="text-align:center">
+  <span class="bigEmoji">${a.e}</span>
+  <h2>¿A qué acción pertenece este símbolo?</h2>
+  <p>Selecciona el nombre que corresponde.</p>
+ </div><div class="grid" id="choices"></div>`;
+ const container=document.getElementById("choices");
+ choices.forEach(c=>{
+  const b=document.createElement("button");
+  b.className="option";b.textContent=c;
+  b.onclick=()=>matchChoice(c,a.n,b);
+  container.appendChild(b);
+ });
+}
+function matchChoice(choice,correct,button){
+ if(locked)return;
+ locked=true;
+ document.querySelectorAll("#choices button").forEach(b=>b.disabled=true);
+ if(choice===correct){
+  button.classList.add("good");
+  addPoints(10);happy();
+  setFeedback("¡Muy bien! ¡Pareja correcta! +10 puntos ⭐",true);
+ }else{
+  button.classList.add("bad");errorTone();
+  setFeedback("La acción correcta era: "+correct,false);
+ }
+ document.getElementById("activityNext").disabled=false;
+}
+
+/* ========== MISIÓN 2: DETECTAR RIESGOS ========== */
+const roomItems=[
+ {e:"🛎️",t:"Timbre al alcance",risk:false,why:"¡Bien! El timbre accesible facilita pedir ayuda."},
+ {e:"🧴",t:"Líquido derramado",risk:true,why:"¡Encontraste un riesgo! El derrame puede provocar resbalones; debe atenderse según el protocolo."},
+ {e:"🧳",t:"Objeto en el paso",risk:true,why:"¡Riesgo detectado! Los obstáculos pueden causar tropiezos."},
+ {e:"🛏️",t:"Cama en posición segura",risk:false,why:"¡Correcto! La cama en posición apropiada contribuye a la seguridad, según valoración."},
+ {e:"🔌",t:"Cable atravesando el paso",risk:true,why:"¡Riesgo! El cable puede provocar tropiezos; se debe asegurar el entorno."},
+ {e:"💡",t:"Buena iluminación",risk:false,why:"¡Bien! La iluminación adecuada facilita la orientación."}
+];
+let roomFound=0,roomChecked=0;
+function startRoom(){
+ beginActivity("room","🔎 Misión 2: Detecta los riesgos");
+ document.getElementById("activityNext").style.display="none"; // En la misión 2 se interactúa directo con la sala
+ roomFound=0;roomChecked=0;
+ renderRoom();
+}
+function renderRoom(){
+ document.getElementById("activityCounter").textContent="Inspecciona los 6 objetos";
+ document.getElementById("activityFill").style.width="0%";
+ document.getElementById("activityContent").innerHTML=
+ `<h2 style="text-align:center">🔎 ¡Inspecciona la habitación!</h2>
+ <p style="text-align:center">Presiona cada objeto para revisar si es seguro o representa un riesgo.</p>
+ <div class="room" id="room"></div>
+ <p class="small" style="text-align:center">Riesgos encontrados: <b id="roomCount">0/3</b></p>`;
+ 
+ const container=document.getElementById("room");
+ roomItems.forEach(item=>{
+  const b=document.createElement("button");
+  b.className="risk";
+  b.innerHTML=`<span class="emoji">${item.e}</span>${item.t}`;
+  b.onclick=()=>{
+   if(b.disabled)return;
+   b.disabled=true;
+   roomChecked++;
+   if(item.risk){
+    b.classList.add("found");
+    roomFound++;
+    addPoints(10);happy();
+    setFeedback("🚨 "+item.why+" +10 puntos",true);
+   }else{
+    b.classList.add("safe");
+    tone(500);
+    setFeedback("✅ "+item.why,false);
+   }
+   document.getElementById("roomCount").textContent=roomFound+"/3";
+   document.getElementById("activityFill").style.width=(roomChecked/roomItems.length*100)+"%";
+   
+   if(roomChecked>=roomItems.length){
+    setTimeout(()=>{
+      missionComplete("¡Inspección terminada! ¡Detectaste todos los riesgos de la habitación!");
+    },800);
+   }
+  };
+  container.appendChild(b);
+ });
+}
+
+/* ========== MISIÓN 3: DECISIONES ========== */
+const decisions=[
+ {q:"Antes de administrar un medicamento, ¿qué debes verificar?",opts:["Solo el número de cama","Identidad, indicación y verificaciones de medicación","Si el paciente está dormido"],c:1,why:"Verificar identidad e indicación, además de los controles aplicables, reduce errores."},
+ {q:"En el cambio de turno, ¿qué ayuda a la comunicación efectiva?",opts:["Omitir pendientes","Dar información clara y confirmar datos relevantes","Hablar de otro tema"],c:1,why:"Una entrega clara y completa facilita la continuidad de la atención."},
+ {q:"¿Qué haces si identificas un riesgo de caída?",opts:["Ignorarlo","Aplicar medidas preventivas y comunicarlo","Esperar a que ocurra"],c:1,why:"Identificar y actuar sobre riesgos antes de una caída es parte de la prevención."},
+ {q:"¿Cuál ayuda a prevenir infecciones?",opts:["Higiene de manos","Usar guantes para todo sin higiene de manos","No limpiar el material"],c:0,why:"La higiene de manos y las precauciones aplicables son fundamentales."},
+ {q:"¿Qué contribuye a prevenir lesiones por presión?",opts:["No revisar la piel","Valoración y plan preventivo individualizado","Ignorar la movilidad"],c:1,why:"La valoración de piel, movilización y medidas individualizadas ayudan a prevenir lesiones."},
+ {q:"Antes de un procedimiento, ¿qué debe realizar el equipo?",opts:["Verificaciones de seguridad establecidas","Empezar sin confirmar","Evitar comunicarse"],c:0,why:"Las verificaciones establecidas contribuyen a la seguridad del procedimiento."},
+ {q:"¿Qué identificadores pueden ayudar a confirmar al paciente?",opts:["Cama y habitación","Nombre completo y fecha de nacimiento","Color de ropa"],c:1,why:"Se utilizan identificadores válidos, como nombre completo y fecha de nacimiento, según el protocolo."},
+ {q:"¿Qué hacer ante una condición insegura o incidente?",opts:["Ocultarlo","Reportarlo por el canal establecido y aprender","Culpar a alguien"],c:1,why:"El reporte y análisis contribuyen al aprendizaje y a la mejora de la seguridad."}
+];
+let decisionOrder=[];
+function startDecisions(){
+ beginActivity("decision","🩺 Misión 3: Decisiones de enfermería");
+ decisionOrder=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);
+ renderDecision();
+}
+function renderDecision(){
+ if(idx>=8){missionComplete("¡Terminaste las decisiones de enfermería!");return}
+ const q=decisions[decisionOrder[idx]];
+ document.getElementById("activityCounter").textContent="Decisión "+(idx+1)+" de 8";
+ document.getElementById("activityFill").style.width=(idx/8*100)+"%";
+ document.getElementById("activityContent").innerHTML=
+ `<h2>🧠 ¿Qué harías?</h2>
+ <div class="question" style="font-size:18px;margin-bottom:14px;font-weight:bold">${q.q}</div>
+ <div class="grid" id="decisionOptions"></div>`;
+ const container=document.getElementById("decisionOptions");
+ q.opts.forEach((o,i)=>{
+  const b=document.createElement("button");
+  b.className="option";b.textContent=o;
+  b.onclick=()=>{
+   if(locked)return;
+   locked=true;
+   container.querySelectorAll("button").forEach(x=>x.disabled=true);
+   if(i===q.c){
+    b.classList.add("good");addPoints(10);happy();
+    setFeedback("¡Correcto! "+q.why+" +10 puntos",true);
+   }else{
+    b.classList.add("bad");errorTone();
+    setFeedback("¡Aprendamos! "+q.why,false);
+   }
+   document.getElementById("activityNext").disabled=false;
+  };
+  container.appendChild(b);
+ });
+}
+
+/* ========== MISIÓN FINAL ========== */
+let finalOrder=[];
+function startFinal(){
+ beginActivity("final","🏆 Misión final: Reto de seguridad");
+ finalOrder=[0,1,2,3,4,5,6,7].sort(()=>Math.random()-.5);
+ renderFinal();
+}
+function renderFinal(){
+ if(idx>=8){missionComplete("¡Completaste el reto final!");return}
+ const action=actions[finalOrder[idx]];
+ const choices=[action,...actions.filter(x=>x.n!==action.n).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+ document.getElementById("activityCounter").textContent="Reto "+(idx+1)+" de 8";
+ document.getElementById("activityFill").style.width=(idx/8*100)+"%";
+ document.getElementById("activityContent").innerHTML=
+ `<div style="text-align:center"><span class="bigEmoji">${action.e}</span></div>
+ <h2>¿Cuál es la acción esencial que corresponde a esta situación?</h2>
+ <p style="font-size:17px;font-weight:500">${action.x}</p>
+ <div class="grid" id="finalChoices"></div>`;
+ const container=document.getElementById("finalChoices");
+ choices.forEach(c=>{
+  const b=document.createElement("button");
+  b.className="option";b.textContent=c.n;
+  b.onclick=()=>{
+   if(locked)return;
+   locked=true;
+   container.querySelectorAll("button").forEach(x=>x.disabled=true);
+   if(c.n===action.n){
+    b.classList.add("good");addPoints(15);happy();
+    setFeedback("¡Excelente! "+action.t+" +15 puntos",true);
+   }else{
+    b.classList.add("bad");errorTone();
+    setFeedback("La acción correcta era: "+action.n+". "+action.t,false);
+   }
+   document.getElementById("activityNext").disabled=false;
+  };
+  container.appendChild(b);
+ });
+}
+
+/* ========== FINAL GENERAL ========== */
+function showFinish(){
+ page("finish");
+ const finishTitle=document.getElementById("finishTitle");
+ const finishText=document.getElementById("finishText");
+ if(score>=150){
+  finishTitle.textContent="¡Super enfermera! ¡Lo lograste! 🌟";
+  finishText.textContent="¡Excelente trabajo! Completaste misiones y demostraste compromiso con la seguridad del paciente.";
+ }else if(score>=70){
+  finishTitle.textContent="¡Gran trabajo! 💜";
+  finishText.textContent="Has avanzado en las misiones. ¡Sigue practicando para convertirte en una experta en seguridad del paciente!";
+ }else{
+  finishTitle.textContent="¡Cada intento cuenta! 🌷";
+  finishText.textContent="Puedes regresar a las misiones y seguir aprendiendo. ¡Practicar también es parte de cuidar!";
+ }
+ document.getElementById("finalScore").textContent=score;
+ victory();
+ balloons();
+}
+function balloons(){
+ const em=["🎈","💜","🩷","⭐","🎊","✨"];
+ for(let i=0;i<28;i++){
+  setTimeout(()=>{
+   const b=document.createElement("div");
+   b.className="balloon";
+   b.textContent=em[Math.floor(Math.random()*em.length)];
+   b.style.left=Math.random()*100+"vw";
+   b.style.animationDuration=(3+Math.random()*3)+"s";
+   document.body.appendChild(b);
+   setTimeout(()=>b.remove(),6000);
+  },i*120);
+ }
+}
+
+/* ========== INICIO ========== */
+renderLesson();
+</script>
+</body>
+</html>
