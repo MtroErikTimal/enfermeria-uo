@@ -46,5 +46,13 @@
     "estudiante": "Alumno 12",
     "asignatura": "Anatomía y Enfermería",
     "ruta": "./actividades-interactivas/12-cavidades-abdominales/cavidades-abdominales.html"
+  },
+  {
+    "titulo": "Anatomía de los huesos",
+    "descripcion": "Reconoce los principales huesos del esqueleto humano mediante 12 preguntas con retroalimentación inmediata.",
+    "tema": "Anatomía ósea",
+    "estudiante": "Alumno 18",
+    "asignatura": "Anatomía",
+    "ruta": "./actividades-interactivas/18-anatomia-de-los-huesos/index.html"
   }
 ]
