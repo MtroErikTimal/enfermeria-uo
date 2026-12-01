@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anatomía de los huesos | Actividad interactiva</title>
+<style>
+:root{--ink:#203047;--blue:#176b87;--pale:#e8f4f7;--gold:#f1b84b;--green:#23845b;--red:#c94b55}
+*{box-sizing:border-box}body{margin:0;padding:24px;font-family:Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#e8f4f7,#f8fafc);min-height:100vh}
+main{width:min(900px,100%);margin:auto;background:#fff;border-radius:24px;box-shadow:0 12px 38px #20304718;overflow:hidden}
+header{padding:28px;background:var(--blue);color:white}header p{margin:8px 0 0;opacity:.9}.tag{display:inline-block;padding:6px 12px;border-radius:20px;background:#ffffff24;font-size:13px}
+.content{padding:clamp(18px,4vw,36px)}.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}.stat{background:var(--pale);padding:10px 14px;border-radius:12px;font-weight:bold}
+.progress{height:9px;background:#e7edf1;border-radius:20px;overflow:hidden;margin:16px 0 24px}.bar{height:100%;width:0;background:var(--gold);transition:width .25s}
+h2{margin-top:0}.question{font-size:clamp(1.2rem,3vw,1.55rem);line-height:1.4}.hint{color:#536579;line-height:1.55}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+button{font:inherit;cursor:pointer}.option{border:2px solid #dce7ec;background:#fff;border-radius:14px;padding:16px;text-align:left;font-weight:700;color:var(--ink);min-height:62px;transition:.15s}.option:hover:not(:disabled){border-color:var(--blue);background:var(--pale)}.option:disabled{cursor:default}.option.correct{border-color:var(--green);background:#e7f6ee}.option.wrong{border-color:var(--red);background:#fff0f0}
+.feedback{min-height:54px;padding:14px;border-radius:12px;background:#f4f7f9;line-height:1.5}.feedback.good{background:#e7f6ee;color:#175c40}.feedback.bad{background:#fff0f0;color:#8f3038}
+.primary{border:0;background:var(--blue);color:white;padding:14px 20px;border-radius:12px;font-weight:bold}.primary:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.result{text-align:center;padding:24px 0}.result .score{font-size:3rem;font-weight:800;color:var(--blue)}
+@media(max-width:600px){body{padding:10px}.options{grid-template-columns:1fr}header{padding:22px}.content{padding:20px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="tag">Alumno 18 · Anatomía</span><h1>🦴 Anatomía de los huesos</h1><p>Reto interactivo para reconocer huesos del esqueleto humano.</p></header>
+<section class="content" id="game">
+<div class="stats"><span class="stat" id="counter">Pregunta 1 de 12</span><span class="stat" id="score">Aciertos: 0</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<h2 class="question" id="question"></h2><p class="hint" id="hint"></p>
+<div class="options" id="options"></div>
+<div class="feedback" id="feedback" aria-live="polite">Selecciona la respuesta que consideres correcta.</div>
+<div class="actions"><button class="primary" id="next" disabled>Siguiente pregunta →</button></div>
+</section>
+<section class="content result" id="result" hidden>
+<h2>¡Actividad completada!</h2><div class="score" id="finalScore">0/12</div><p id="message"></p><button class="primary" id="restart">Volver a jugar</button>
+</section>
+</main>
+<script>
+const questions=[
+{q:"¿Cuál es el hueso que protege el encéfalo?",h:"Se encuentra en la cabeza y forma parte del neurocráneo.",a:["Esternón","Cráneo","Escápula","Mandíbula"],c:1,e:"El cráneo protege el encéfalo y da soporte a las estructuras de la cara."},
+{q:"¿Qué hueso se localiza en la parte anterior del tórax?",h:"Es un hueso plano al que se articulan las costillas mediante cartílagos.",a:["Esternón","Fémur","Radio","Sacro"],c:0,e:"El esternón está en la línea media anterior del tórax."},
+{q:"¿Cuál es el hueso más largo del cuerpo humano?",h:"Se localiza en el muslo.",a:["Tibia","Húmero","Fémur","Peroné"],c:2,e:"El fémur es el hueso más largo y resistente del cuerpo."},
+{q:"¿Qué hueso forma el brazo, entre el hombro y el codo?",h:"Es el hueso del segmento proximal del miembro superior.",a:["Cúbito","Húmero","Radio","Clavícula"],c:1,e:"El húmero se articula con la escápula y con los huesos del antebrazo."},
+{q:"¿Qué hueso se encuentra en la región anterior de la pierna?",h:"También se conoce como espinilla.",a:["Peroné o fíbula","Tibia","Fémur","Rótula"],c:1,e:"La tibia es el hueso medial y de mayor tamaño de la pierna."},
+{q:"¿Cuál es el nombre del hueso de la rodilla?",h:"Es un hueso sesamoideo situado dentro del tendón del cuádriceps.",a:["Rótula o patela","Astrágalo","Pelvis","Calcáneo"],c:0,e:"La rótula protege la articulación de la rodilla y mejora la acción del cuádriceps."},
+{q:"¿Qué hueso conecta el esternón con el hombro?",h:"Es palpable en la parte superior del tórax.",a:["Escápula","Clavícula","Húmero","Costilla"],c:1,e:"La clavícula conecta el esternón con la escápula."},
+{q:"¿Qué estructura ósea protege la médula espinal?",h:"Está formada por vértebras articuladas.",a:["Columna vertebral","Pelvis","Esternón","Cintura escapular"],c:0,e:"La columna vertebral rodea y protege la médula espinal."},
+{q:"¿Cuál de estos huesos pertenece al antebrazo?",h:"Es el hueso lateral en posición anatómica, del lado del pulgar.",a:["Radio","Húmero","Tibia","Carpo"],c:0,e:"El radio es uno de los dos huesos del antebrazo; el otro es la ulna o cúbito."},
+{q:"¿Qué huesos forman la caja torácica junto con el esternón y las vértebras?",h:"Son huesos curvos que rodean el tórax.",a:["Costillas","Carpos","Tarsos","Falanges"],c:0,e:"Las costillas participan en la protección de órganos torácicos y en la mecánica respiratoria."},
+{q:"¿Qué hueso forma el talón?",h:"Es uno de los huesos del tarso.",a:["Astrágalo","Calcáneo","Navicular","Cuboides"],c:1,e:"El calcáneo es el hueso más grande del tarso y forma el talón."},
+{q:"¿Qué hueso constituye la mandíbula inferior?",h:"Es móvil y participa en la masticación.",a:["Maxilar","Mandíbula","Temporal","Cigomático"],c:1,e:"La mandíbula es el hueso móvil del esqueleto facial."}
+];
+let index=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function render(){answered=false;const q=questions[index];$("counter").textContent=`Pregunta ${index+1} de ${questions.length}`;$("score").textContent=`Aciertos: ${score}`;$("bar").style.width=(index/questions.length*100)+"%";$("question").textContent=q.q;$("hint").textContent=q.h;$("feedback").className="feedback";$("feedback").textContent="Selecciona la respuesta que consideres correcta.";$("next").disabled=true;$("next").textContent=index===questions.length-1?"Ver resultado":"Siguiente pregunta →";$("options").replaceChildren();q.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+answer;b.addEventListener("click",()=>choose(i));$("options").append(b);});}
+function choose(choice){if(answered)return;answered=true;const q=questions[index];[...$("options").children].forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");if(i===choice&&choice!==q.c)b.classList.add("wrong");});const good=choice===q.c;if(good)score++;$("score").textContent=`Aciertos: ${score}`;$("feedback").className="feedback "+(good?"good":"bad");$("feedback").textContent=(good?"¡Correcto! ":"No es correcto. ")+q.e;$("next").disabled=false;}
+function finish(){$("game").hidden=true;$("result").hidden=false;$("finalScore").textContent=score+"/"+questions.length;const pct=score/questions.length;$("message").textContent=pct>=.85?"Excelente dominio de la anatomía ósea.":pct>=.6?"Buen trabajo. Repasa las explicaciones para fortalecer lo aprendido.":"Sigue practicando e identifica nuevamente la ubicación y función de cada hueso.";$("bar").style.width="100%";}
+$("next").addEventListener("click",()=>{if(index<questions.length-1){index++;render();}else finish();});
+$("restart").addEventListener("click",()=>{index=0;score=0;$("game").hidden=false;$("result").hidden=true;render();});
+render();
+</script>
+</body>
+</html>
