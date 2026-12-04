@@ -25,9 +25,9 @@
   },
   {
     "titulo": "Misión: mecánica corporal",
-    "descripcion": "Resuelve retos para reforzar los principios de mecánica corporal en enfermería.",
+    "descripcion": "Completa diez retos interactivos de postura, transferencias y prevención de riesgos en enfermería.",
     "tema": "Mecánica corporal",
-    "estudiante": "Alumno 4",
+    "estudiante": "Karen Mejia Reyes",
     "asignatura": "Fundamentos de Enfermería",
     "ruta": "./actividades-interactivas/04-mecanica-corporal/index.html"
   },
