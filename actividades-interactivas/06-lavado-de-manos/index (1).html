@@ -1,0 +1,672 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego: Lavado correcto de manos</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #dff6ff, #e8fff0);
+    color: #263746;
+}
+
+header {
+    background: #087e8b;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+header h1 {
+    margin: 0 0 10px;
+}
+
+.container {
+    max-width: 950px;
+    margin: 25px auto;
+    padding: 20px;
+}
+
+.instructions {
+    background: white;
+    padding: 18px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 10px #0001;
+}
+
+.instructions h2 {
+    color: #087e8b;
+}
+
+.board,
+.tray {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+}
+
+.slot {
+    position: relative;
+    min-height: 170px;
+    padding: 18px 10px 10px;
+    background: white;
+    border: 2px dashed #7bb9c0;
+    border-radius: 12px;
+    transition: 0.2s;
+}
+
+.slot.drag-over {
+    background: #e7f8fa;
+    border-color: #087e8b;
+}
+
+.tray.drag-over {
+    border-color: #087e8b;
+    background: #d9f1f3;
+}
+
+.slot.correct {
+    background: #d8f8df;
+    border: 2px solid #24a148;
+}
+
+.slot.incorrect {
+    background: #ffe0e0;
+    border: 2px solid #e53935;
+}
+
+.slot-number {
+    position: absolute;
+    top: 7px;
+    left: 8px;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #087e8b;
+    color: white;
+    font-weight: bold;
+}
+
+.empty-slot {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 130px;
+    color: #638187;
+    font-size: 14px;
+}
+
+.tray {
+    margin-top: 12px;
+    padding: 16px;
+    background: #eaf7f8;
+    border: 2px solid #cde5e8;
+    border-radius: 14px;
+}
+
+.image-tile {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 130px;
+    padding: 8px;
+    background: white;
+    border: 2px solid #cde5e8;
+    border-radius: 10px;
+    cursor: grab;
+    transition: 0.2s;
+}
+
+.image-tile:hover {
+    border-color: #087e8b;
+    transform: translateY(-2px);
+}
+
+.image-tile.selected {
+    border: 3px solid #087e8b;
+    box-shadow: 0 0 0 3px #087e8b33;
+}
+
+.image-tile.dragging {
+    opacity: 0.4;
+}
+
+.image-tile img {
+    display: block;
+    width: 100%;
+    height: 130px;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+button {
+    font-size: 14px;
+}
+
+.main-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.main-buttons button {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.check {
+    background: #087e8b;
+    color: white;
+}
+
+.restart {
+    background: #ffb703;
+    color: #263746;
+}
+
+#results {
+    display: none;
+    background: white;
+    padding: 22px;
+    margin-top: 25px;
+    border-radius: 14px;
+    box-shadow: 0 3px 10px #0001;
+}
+
+#results h2 {
+    color: #087e8b;
+}
+
+.result-item {
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+}
+
+.result-correct {
+    background: #d8f8df;
+}
+
+.result-wrong {
+    background: #ffe0e0;
+}
+
+.score {
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    color: #087e8b;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #52666b;
+    font-size: 13px;
+}
+
+@media(max-width: 600px) {
+    .board,
+    .tray {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .slot {
+        min-height: 145px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🧼 ¡MANOS LIMPIAS!</h1>
+    <p>Juego interactivo: Ordena los pasos del lavado de manos</p>
+</header>
+
+<div class="container">
+
+    <section class="instructions">
+        <h2>📋 Instrucciones</h2>
+        <p>Arrastra cada imagen a la casilla con el número del paso correcto. También puedes tocar una imagen y luego su casilla.</p>
+    </section>
+
+    <h2>👐 Coloca las imágenes en el orden correcto</h2>
+
+    <div id="board" class="board" aria-label="Casillas para ordenar los pasos"></div>
+
+    <h2>Imágenes para ordenar</h2>
+    <div id="cards" class="tray" aria-label="Imágenes disponibles"></div>
+
+    <div class="main-buttons">
+        <button class="check" onclick="checkAnswers()">
+            ✅ Comprobar respuestas
+        </button>
+
+        <button class="restart" onclick="restartGame()">
+            🔄 Volver a jugar
+        </button>
+    </div>
+
+    <section id="results">
+        <h2>📊 Resultados del juego</h2>
+        <p class="score" id="score"></p>
+        <p id="message"></p>
+        <h3>📚 Revisión de respuestas:</h3>
+        <div id="review"></div>
+    </section>
+
+</div>
+
+<footer>
+    Juego educativo de enfermería | Higiene de manos
+    <br>
+    Basado en la técnica de lavado de manos de la OMS.
+    <br>
+    Creadora: Itzel Zavaleta Lázaro
+</footer>
+
+<script>
+
+// PASOS CORRECTOS DEL LAVADO DE MANOS
+
+const steps = [
+    {
+        id: 1,
+        text: "Mojar las manos con agua.",
+        image: "paso-01.png"
+    },
+    {
+        id: 2,
+        text: "Aplicar suficiente jabón para cubrir toda la superficie de las manos.",
+        image: "paso-02.png"
+    },
+    {
+        id: 3,
+        text: "Frotar las palmas de las manos entre sí.",
+        image: "paso-03.png"
+    },
+    {
+        id: 4,
+        text: "Frotar la palma derecha contra el dorso de la mano izquierda y viceversa, entrelazando los dedos.",
+        image: "paso-04.png"
+    },
+    {
+        id: 5,
+        text: "Frotar las palmas de las manos entre sí, con los dedos entrelazados.",
+        image: "paso-05.png"
+    },
+    {
+        id: 6,
+        text: "Frotar el dorso de los dedos de una mano contra la palma de la mano opuesta.",
+        image: "paso-06.png"
+    },
+    {
+        id: 7,
+        text: "Frotar cada pulgar mediante movimientos de rotación.",
+        image: "paso-07.png"
+    },
+    {
+        id: 8,
+        text: "Frotar las puntas de los dedos contra la palma de la mano opuesta, con movimientos de rotación.",
+        image: "paso-08.png"
+    },
+    {
+        id: 9,
+        text: "Enjuagar las manos con abundante agua.",
+        image: "paso-09.png"
+    },
+    {
+        id: 10,
+        text: "Secar las manos con una toalla desechable.",
+        image: "paso-10.png"
+    },
+    {
+        id: 11,
+        text: "Cerrar el grifo utilizando la toalla desechable.",
+        image: "paso-11.png"
+    }
+];
+
+let cards = [];
+let placements = [];
+let checked = false;
+let selectedCardId = null;
+
+// MEZCLAR LAS TARJETAS
+
+function shuffle(array) {
+    let result = [...array];
+
+    for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [result[i], result[j]] = [result[j], result[i]];
+    }
+
+    return result;
+}
+
+// INICIAR EL JUEGO
+
+function restartGame() {
+    cards = shuffle(steps);
+    placements = Array(steps.length).fill(null);
+    checked = false;
+    selectedCardId = null;
+
+    document.getElementById("results").style.display = "none";
+
+    renderCards();
+}
+
+function selectCard(cardId) {
+    if (checked) return;
+
+    selectedCardId = selectedCardId === cardId ? null : cardId;
+    renderCards();
+}
+
+function placeCard(cardId, targetIndex) {
+    if (checked) return;
+
+    const sourceIndex = placements.indexOf(cardId);
+
+    if (sourceIndex === targetIndex) {
+        selectedCardId = null;
+        renderCards();
+        return;
+    }
+
+    const displacedCardId = placements[targetIndex];
+
+    if (sourceIndex !== -1) {
+        placements[sourceIndex] = displacedCardId;
+    }
+
+    placements[targetIndex] = cardId;
+    selectedCardId = null;
+    renderCards();
+}
+
+function handleDrop(event, targetIndex) {
+    event.preventDefault();
+
+    if (checked) return;
+
+    const cardId = Number(event.dataTransfer.getData("text/plain"));
+
+    if (!steps.some((step) => step.id === cardId)) return;
+
+    placeCard(cardId, targetIndex);
+}
+
+// MOSTRAR EL TABLERO Y LAS IMÁGENES DISPONIBLES
+
+function renderCards() {
+    const board = document.getElementById("board");
+    const tray = document.getElementById("cards");
+
+    board.innerHTML = "";
+    tray.innerHTML = "";
+
+    placements.forEach((cardId, index) => {
+        const slot = document.createElement("div");
+        const card = steps.find((step) => step.id === cardId);
+
+        if (checked) {
+            slot.className = "slot " +
+                (cardId === index + 1 ? "correct" : "incorrect");
+        } else {
+            slot.className = "slot";
+        }
+
+        const number = document.createElement("div");
+        number.className = "slot-number";
+        number.textContent = index + 1;
+        slot.appendChild(number);
+
+        if (card) {
+            slot.appendChild(createImageTile(card));
+        } else {
+            const placeholder = document.createElement("div");
+            placeholder.className = "empty-slot";
+            placeholder.textContent = "Suelta aquí";
+            slot.appendChild(placeholder);
+        }
+
+        slot.addEventListener("click", () => {
+            if (selectedCardId !== null) {
+                placeCard(selectedCardId, index);
+            } else if (placements[index] !== null) {
+                selectCard(placements[index]);
+            }
+        });
+
+        slot.addEventListener("dragover", (event) => {
+            if (!checked) {
+                event.preventDefault();
+                slot.classList.add("drag-over");
+            }
+        });
+
+        slot.addEventListener("dragleave", () => {
+            slot.classList.remove("drag-over");
+        });
+
+        slot.addEventListener("drop", (event) => {
+            slot.classList.remove("drag-over");
+            handleDrop(event, index);
+        });
+
+        board.appendChild(slot);
+    });
+
+    cards.forEach((card) => {
+        if (placements.includes(card.id)) return;
+        tray.appendChild(createImageTile(card));
+    });
+
+    tray.ondragover = (event) => {
+        if (!checked) {
+            event.preventDefault();
+            tray.classList.add("drag-over");
+        }
+    };
+
+    tray.ondragleave = () => {
+        tray.classList.remove("drag-over");
+    };
+
+    tray.ondrop = (event) => {
+        event.preventDefault();
+        tray.classList.remove("drag-over");
+
+        if (checked) return;
+
+        const cardId = Number(event.dataTransfer.getData("text/plain"));
+        const sourceIndex = placements.indexOf(cardId);
+
+        if (sourceIndex !== -1) {
+            placements[sourceIndex] = null;
+            selectedCardId = null;
+            renderCards();
+        }
+    };
+}
+
+function createImageTile(card) {
+    const tile = document.createElement("div");
+    const image = document.createElement("img");
+
+    tile.className = "image-tile";
+    tile.draggable = !checked;
+
+    if (selectedCardId === card.id) {
+        tile.classList.add("selected");
+    }
+
+    image.src = card.image;
+    image.alt = card.text;
+    tile.appendChild(image);
+
+    tile.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const targetIndex = placements.indexOf(card.id);
+
+        if (selectedCardId !== null && targetIndex !== -1) {
+            placeCard(selectedCardId, targetIndex);
+        } else {
+            selectCard(card.id);
+        }
+    });
+
+    tile.addEventListener("dragstart", (event) => {
+        event.dataTransfer.setData("text/plain", String(card.id));
+        event.dataTransfer.effectAllowed = "move";
+        tile.classList.add("dragging");
+    });
+
+    tile.addEventListener("dragend", () => {
+        tile.classList.remove("dragging");
+    });
+
+    return tile;
+}
+
+function playMelody(notes) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContext) {
+        console.error("Este navegador no permite reproducir la canción.");
+        return;
+    }
+
+    const audio = new AudioContext();
+
+    audio.resume().then(() => {
+        const start = audio.currentTime;
+        const noteLength = 0.22;
+
+        notes.forEach((frequency, index) => {
+            const oscillator = audio.createOscillator();
+            const volume = audio.createGain();
+            const noteStart = start + index * noteLength;
+
+            oscillator.type = "triangle";
+            oscillator.frequency.value = frequency;
+            volume.gain.setValueAtTime(0.001, noteStart);
+            volume.gain.exponentialRampToValueAtTime(0.16, noteStart + 0.02);
+            volume.gain.exponentialRampToValueAtTime(0.001, noteStart + noteLength * 0.9);
+            oscillator.connect(volume);
+            volume.connect(audio.destination);
+            oscillator.start(noteStart);
+            oscillator.stop(noteStart + noteLength);
+        });
+
+        window.setTimeout(() => audio.close(), notes.length * noteLength * 1000 + 300);
+    }).catch((error) => {
+        console.error("No se pudo reproducir la canción:", error);
+    });
+}
+
+// COMPROBAR LAS RESPUESTAS
+
+function checkAnswers() {
+
+    if (checked) return;
+
+    checked = true;
+
+    let correct = 0;
+
+    const review = document.getElementById("review");
+
+    review.innerHTML = "";
+
+    placements.forEach((cardId, index) => {
+        const card = steps.find((step) => step.id === cardId);
+        const isCorrect = cardId === index + 1;
+
+        if (isCorrect) {
+            correct++;
+        }
+
+        const item = document.createElement("div");
+
+        item.className = "result-item " +
+            (isCorrect ? "result-correct" : "result-wrong");
+
+        item.innerHTML = `
+            <b>${isCorrect ? "✅ CORRECTO" : "❌ INCORRECTO"}</b>
+            <br>
+            Casilla: ${index + 1}
+            <br>
+            ${card ? card.text : "No colocaste una imagen en esta casilla."}
+            <br>
+            ${isCorrect
+                ? "¡Muy bien! Este paso está en el lugar correcto."
+                : card
+                    ? "Esta imagen corresponde a la casilla " + card.id + "."
+                    : "La imagen correcta para esta casilla no fue colocada."}
+        `;
+
+        review.appendChild(item);
+    });
+
+    const errors = steps.length - correct;
+
+    document.getElementById("score").textContent =
+        correct + " / " + steps.length + " aciertos";
+
+    let message = "";
+
+    if (correct === steps.length) {
+        message = "🏆 ¡Felicidades, lo has logrado! Ordenaste todas las fichas correctamente.";
+        playMelody([523, 659, 784, 1047, 784, 1047]);
+    } else if (correct >= Math.ceil(steps.length / 2)) {
+        message = "😊 ¡Sigue intentando! Vas por buen camino, puedes lograrlo.";
+    } else {
+        message = "😢 ¡Vuelve a intentarlo! Revisa los pasos y prueba de nuevo.";
+        playMelody([392, 349, 330, 294, 262, 220]);
+    }
+
+    document.getElementById("message").innerHTML =
+        message + "<br>❌ Errores: " + errors;
+
+    document.getElementById("results").style.display = "block";
+
+    renderCards();
+
+    document.getElementById("results").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+// COMENZAR AUTOMÁTICAMENTE
+
+restartGame();
+
+</script>
+
+</body>
+</html>
