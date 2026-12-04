@@ -1,5 +1,13 @@
 [
   {
+    "titulo": "Venoclisis",
+    "descripcion": "Actividad interactiva de venoclisis. Consulta el archivo de actividad publicado por el estudiante.",
+    "tema": "Venoclisis",
+    "estudiante": "Alumno 1",
+    "asignatura": "Fundamentos de Enfermería",
+    "ruta": "./actividades-interactivas/01-venoclisis/index (1).html"
+  },
+  {
     "titulo": "Quiz sobre la anemia",
     "descripcion": "Evalúa tus conocimientos sobre la anemia mediante una actividad interactiva.",
     "tema": "Anemia",
@@ -8,12 +16,28 @@
     "ruta": "./actividades-interactivas/02-anemia/index.html"
   },
   {
+    "titulo": "Órganos del cuerpo humano",
+    "descripcion": "Actividad interactiva de reconocimiento de órganos.",
+    "tema": "Anatomía",
+    "estudiante": "Alumno 3",
+    "asignatura": "Anatomía y Enfermería",
+    "ruta": "./actividades-interactivas/03-organos/index.html"
+  },
+  {
     "titulo": "Misión: mecánica corporal",
     "descripcion": "Resuelve retos para reforzar los principios de mecánica corporal en enfermería.",
     "tema": "Mecánica corporal",
     "estudiante": "Alumno 4",
     "asignatura": "Fundamentos de Enfermería",
     "ruta": "./actividades-interactivas/04-mecanica-corporal/index.html"
+  },
+  {
+    "titulo": "Reanimación cardiopulmonar (RCP)",
+    "descripcion": "Practica conceptos esenciales de reanimación cardiopulmonar.",
+    "tema": "RCP",
+    "estudiante": "Alumno 5",
+    "asignatura": "Enfermería",
+    "ruta": "./actividades-interactivas/05-rcp/index.html"
   },
   {
     "titulo": "Lavado de manos",
@@ -32,12 +56,36 @@
     "ruta": "./actividades-interactivas/07-signos-vitales/index.html"
   },
   {
+    "titulo": "Pérdidas insensibles en el adulto",
+    "descripcion": "Practica el cálculo y reconocimiento de pérdidas insensibles en el adulto.",
+    "tema": "Balance hídrico",
+    "estudiante": "Alumno 8",
+    "asignatura": "Enfermería médico-quirúrgica",
+    "ruta": "./actividades-interactivas/08-perdidas-insensibles-adultos/index.html"
+  },
+  {
     "titulo": "Calculadora nefrológica",
     "descripcion": "Practica cálculos de ultrafiltración e ingesta de líquidos. Requiere conexión para cargar Tailwind CSS.",
     "tema": "Diálisis",
     "estudiante": "Alumno 9",
     "asignatura": "Enfermería médico-quirúrgica",
     "ruta": "./actividades-interactivas/09-formulas-de-dialisis/index.html"
+  },
+  {
+    "titulo": "Tendido de cama",
+    "descripcion": "Actividad interactiva para repasar el procedimiento de tendido de cama.",
+    "tema": "Procedimientos básicos",
+    "estudiante": "Alumno 10",
+    "asignatura": "Fundamentos de Enfermería",
+    "ruta": "./actividades-interactivas/10-tendido-de-cama/index.html"
+  },
+  {
+    "titulo": "Farmacología",
+    "descripcion": "Carpeta asignada con plantilla inicial; falta incorporar el contenido interactivo del estudiante.",
+    "tema": "Farmacología",
+    "estudiante": "Alumno 11",
+    "asignatura": "Enfermería",
+    "ruta": "./actividades-interactivas/11-farmacologia/index.html"
   },
   {
     "titulo": "Las 9 regiones anatómicas del abdomen",
@@ -48,8 +96,48 @@
     "ruta": "./actividades-interactivas/12-cavidades-abdominales/cavidades-abdominales.html"
   },
   {
+    "titulo": "Administración de medicamentos",
+    "descripcion": "Carpeta asignada con plantilla inicial; falta incorporar el contenido interactivo del estudiante.",
+    "tema": "Administración de medicamentos",
+    "estudiante": "Alumno 13",
+    "asignatura": "Enfermería",
+    "ruta": "./actividades-interactivas/13-administracion-de-medicamentos/index.html"
+  },
+  {
+    "titulo": "Tipos de curaciones",
+    "descripcion": "Carpeta asignada con plantilla inicial; falta incorporar el contenido interactivo del estudiante.",
+    "tema": "Curaciones",
+    "estudiante": "Alumno 14",
+    "asignatura": "Enfermería médico-quirúrgica",
+    "ruta": "./actividades-interactivas/14-tipos-de-curaciones/index.html"
+  },
+  {
+    "titulo": "Vendajes",
+    "descripcion": "Carpeta asignada con plantilla inicial; falta incorporar el contenido interactivo del estudiante.",
+    "tema": "Vendajes",
+    "estudiante": "Alumno 15",
+    "asignatura": "Enfermería",
+    "ruta": "./actividades-interactivas/15-vendajes/index.html"
+  },
+  {
+    "titulo": "Oxigenoterapia",
+    "descripcion": "Carpeta asignada con plantilla inicial; falta incorporar el contenido interactivo del estudiante.",
+    "tema": "Oxigenoterapia",
+    "estudiante": "Alumno 16",
+    "asignatura": "Enfermería médico-quirúrgica",
+    "ruta": "./actividades-interactivas/16-oxigenoterapia/index.html"
+  },
+  {
+    "titulo": "Las 8 acciones esenciales para la seguridad del paciente",
+    "descripcion": "Actividad interactiva para reforzar las ocho acciones esenciales para la seguridad del paciente.",
+    "tema": "Seguridad del paciente",
+    "estudiante": "Alumno 17",
+    "asignatura": "Calidad y seguridad del paciente",
+    "ruta": "./actividades-interactivas/17-ocho-acciones-esenciales/Untitled-1.html"
+  },
+  {
     "titulo": "Anatomía de los huesos",
-    "descripcion": "Reconoce los principales huesos del esqueleto humano mediante 12 preguntas con retroalimentación inmediata.",
+    "descripcion": "Reconoce los principales huesos del esqueleto humano mediante preguntas con retroalimentación inmediata.",
     "tema": "Anatomía ósea",
     "estudiante": "Alumno 18",
     "asignatura": "Anatomía",
