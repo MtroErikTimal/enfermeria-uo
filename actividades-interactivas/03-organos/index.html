@@ -1,24 +1,848 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Órganos | Actividad interactiva</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf7fb">
+  <title>Adivina el órgano | Reto de anatomía</title>
   <style>
+    :root {
+      color-scheme: light;
+      --navy: #14324a;
+      --blue: #2876a9;
+      --teal: #17a99b;
+      --mint: #e5f7f4;
+      --sky: #eaf5fb;
+      --ink: #24445a;
+      --muted: #718797;
+      --line: #e2edf2;
+      --white: #fff;
+      --shadow: 0 24px 70px rgba(27, 76, 105, .13);
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; font-family: Arial, sans-serif; background: #f2f6fb; color: #203047; }
-    main { width: min(680px, 100%); padding: 32px; background: white; border-radius: 18px; box-shadow: 0 8px 28px #20304718; }
-    h1 { color: #176b87; }
-    .tag { display: inline-block; padding: 6px 12px; border-radius: 20px; background: #e2f3f7; color: #176b87; font-size: 14px; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at 9% 12%, rgba(86, 194, 198, .16), transparent 30%),
+        radial-gradient(ellipse at 91% 87%, rgba(80, 153, 204, .15), transparent 29%),
+        #f4fafc;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button { font: inherit; }
+    .app { width: min(100%, 1030px); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 4px 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--navy); font-size: 14px; font-weight: 800; letter-spacing: .03em; }
+    .brand-mark { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 12px; background: var(--teal); color: white; font-size: 20px; box-shadow: 0 6px 15px #17a99b40; }
+    .top-note { color: #76909f; font-size: 12px; font-weight: 650; }
+    .audio-toggle { min-height: 36px; padding: 0 12px; border: 1px solid #dce9ed; border-radius: 11px; background: #fff; color: #527082; cursor: pointer; font-size: 11px; font-weight: 800; transition: .18s ease; }
+    .audio-toggle:hover, .audio-toggle[aria-pressed="true"] { border-color: #9bd6ce; background: #effaf7; color: #16887f; }
+    .audio-toggle:focus-visible, .image-reveal:focus-visible { outline: 3px solid #6dcac3; outline-offset: 3px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    .shell { min-height: 600px; overflow: hidden; border: 1px solid rgba(216, 232, 239, .9); border-radius: 27px; background: var(--white); box-shadow: var(--shadow); }
+    .screen { display: none; }
+    .screen.active { display: block; animation: appear .35s ease both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero {
+      position: relative;
+      min-height: 600px;
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      align-items: center;
+      padding: 58px 64px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 82% 27%, rgba(52, 164, 196, .2), transparent 26%),
+        radial-gradient(ellipse at 71% 88%, rgba(42, 181, 154, .16), transparent 32%),
+        linear-gradient(119deg, #f8fcff 0%, #edf7ff 55%, #e5f7f2 100%);
+    }
+    .hero::after { content: ""; position: absolute; width: 420px; height: 420px; top: -245px; right: -100px; border: 1px solid #b6dce9; border-radius: 50%; box-shadow: 0 0 0 35px #d4eaf655, 0 0 0 75px #cdeee433; }
+    .hero-copy { position: relative; z-index: 1; max-width: 500px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid #d5efea; border-radius: 99px; background: #effaf7; color: #16887f; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    h1 { margin: 20px 0 12px; color: var(--navy); font-size: clamp(42px, 5vw, 62px); line-height: .98; letter-spacing: -.055em; }
+    h1 span { color: #178fa8; background: linear-gradient(100deg, #16a99b, #347fc2); background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-copy > p { max-width: 430px; margin: 18px 0 27px; color: #668091; font-size: 16px; line-height: 1.7; }
+    .primary-btn, .secondary-btn { min-height: 49px; padding: 0 21px; border: 0; border-radius: 13px; cursor: pointer; font-weight: 800; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .primary-btn { background: linear-gradient(135deg, #19b3a3, #138e91); color: white; box-shadow: 0 9px 20px #159c9840; }
+    .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px #159c984f; }
+    .primary-btn:focus-visible, .secondary-btn:focus-visible, .answer:focus-visible, .level-card:focus-visible { outline: 3px solid #6dcac3; outline-offset: 3px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 17px; margin-top: 21px; color: #7a929f; font-size: 12px; font-weight: 700; }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+    .hero-art { position: relative; display: grid; place-items: center; min-height: 410px; }
+    .art-halo { position: absolute; width: min(31vw, 330px); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(135deg, #c8eeec, #d6eafa 62%, #e5e0f7); }
+    .hero-heart { position: relative; width: min(24vw, 240px); height: min(24vw, 240px); filter: drop-shadow(0 22px 22px #247ba52b); animation: float 4s ease-in-out infinite; }
+    @keyframes float { 50% { transform: translateY(-9px) rotate(2deg); } }
+    .hero-mascot { position: absolute; z-index: 3; left: 8%; bottom: 43px; display: grid; justify-items: center; gap: 1px; animation: mascot-bob 3s ease-in-out infinite; }
+    .hero-mascot-art { width: 82px; height: 90px; filter: drop-shadow(0 8px 8px #31586a2a); }
+    .hero-mascot-art .mascot-art { width: 100%; height: 100%; }
+    .hero-mascot-label { padding: 3px 8px; border: 1px solid #e4edf1; border-radius: 99px; background: white; color: #527082; font-size: 10px; font-weight: 850; }
+    .mascot-art { display: block; overflow: visible; }
+    .mascot-mouth-sad, .mascot-tear { display: none; }
+    .mascot-coach { position: relative; display: flex; align-items: center; gap: 10px; min-height: 76px; margin: -5px 0 13px; padding: 7px 12px; border: 1px solid #dfecef; border-radius: 15px; background: linear-gradient(110deg, #f8fcff, #f1faf7); color: #668091; transition: background .2s ease, border-color .2s ease; }
+    .mascot-coach[data-mood="happy"] { border-color: #b6e2c5; background: linear-gradient(110deg, #effaf2, #f5fbff); }
+    .mascot-coach[data-mood="sad"] { border-color: #f0c9cc; background: linear-gradient(110deg, #fff5f4, #fbf7ff); }
+    .mascot-figure { flex: 0 0 60px; }
+    .mascot-figure .mascot-art { width: 60px; height: 66px; }
+    .mascot-copy strong { display: block; margin-bottom: 2px; color: var(--navy); font-size: 11px; }
+    .mascot-copy span { display: block; font-size: 11px; line-height: 1.4; }
+    .mascot-coach[data-mood="happy"] .mascot-art { animation: mascot-dance .72s ease-in-out 2; }
+    .mascot-coach[data-mood="sad"] .mascot-art { animation: mascot-sad .42s ease-in-out 2; }
+    .mascot-coach[data-mood="sad"] .mascot-mouth-happy { display: none; }
+    .mascot-coach[data-mood="sad"] .mascot-mouth-sad, .mascot-coach[data-mood="sad"] .mascot-tear { display: block; }
+    @keyframes mascot-bob { 50% { transform: translateY(-5px) rotate(2deg); } }
+    @keyframes mascot-dance { 0%, 100% { transform: translateY(0) rotate(0) scale(1); } 25% { transform: translateY(-8px) rotate(-12deg) scale(1.06); } 75% { transform: translateY(-5px) rotate(12deg) scale(1.06); } }
+    @keyframes mascot-sad { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-8deg) translateY(2px); } }
+    .float-card { position: absolute; z-index: 1; padding: 12px 14px; border: 1px solid #e8f0f3; border-radius: 15px; background: #fff; box-shadow: 0 9px 24px #335a7015; color: #587386; font-size: 12px; font-weight: 750; }
+    .float-card strong { display: block; color: var(--navy); font-size: 14px; }
+    .float-card.one { top: 54px; left: 3px; }
+    .float-card.two { right: 0; bottom: 56px; }
+
+    .level-screen { min-height: 600px; padding: 62px 70px; background: linear-gradient(145deg, #fbfefe, #f2f9fb); }
+    .section-heading { text-align: center; }
+    .section-heading h2 { margin: 14px 0 7px; color: var(--navy); font-size: 34px; letter-spacing: -.04em; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 14px; }
+    .level-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 35px auto 23px; max-width: 790px; }
+    .level-card { --level-color: #168d68; --level-soft: #eaf8ef; --level-border: #b9e3ca; --level-shadow: #168d6822; min-height: 195px; padding: 23px 20px; border: 1px solid #e1edf0; border-radius: 19px; background: white; color: var(--ink); text-align: left; cursor: pointer; box-shadow: 0 8px 24px #235c7410; transition: .2s ease; }
+    .level-card[data-level="facil"] { --level-color: #168d68; --level-soft: #eaf8ef; --level-border: #b9e3ca; --level-shadow: #168d6822; }
+    .level-card[data-level="intermedio"] { --level-color: #3479b7; --level-soft: #edf5ff; --level-border: #bfd8f4; --level-shadow: #3479b722; }
+    .level-card[data-level="dificil"] { --level-color: #8052b2; --level-soft: #f4edfb; --level-border: #d7c3ed; --level-shadow: #8052b222; }
+    .level-card:hover, .level-card.selected { border-color: var(--level-color); transform: translateY(-3px); box-shadow: 0 14px 28px var(--level-shadow); }
+    .level-card.selected { background: var(--level-soft); }
+    .level-icon { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 14px; background: var(--level-soft); color: var(--level-color); font-size: 22px; }
+    .level-card h3 { margin: 14px 0 4px; color: var(--navy); font-size: 17px; }
+    .level-card p { margin: 0; color: #7a909e; font-size: 12px; line-height: 1.55; }
+    .level-card .count { display: block; margin-top: 13px; color: var(--level-color); font-size: 11px; font-weight: 800; }
+    .level-actions { text-align: center; }
+    .level-actions .primary-btn { min-width: 195px; }
+    .back-link { display: block; margin: 14px auto 0; padding: 6px; border: 0; background: transparent; color: #718b99; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .back-link:hover { color: var(--teal); }
+    .quiz-screen[data-level="facil"], .result-screen[data-level="facil"] { --theme-color: #168d68; --theme-soft: #eaf8ef; --theme-border: #b9e3ca; --theme-end: #48b58a; }
+    .quiz-screen[data-level="intermedio"], .result-screen[data-level="intermedio"] { --theme-color: #3479b7; --theme-soft: #edf5ff; --theme-border: #bfd8f4; --theme-end: #5da7d4; }
+    .quiz-screen[data-level="dificil"], .result-screen[data-level="dificil"] { --theme-color: #8052b2; --theme-soft: #f4edfb; --theme-border: #d7c3ed; --theme-end: #b079cf; }
+
+    .quiz-screen { padding: 28px 42px 38px; }
+    .quiz-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .quiz-head .back-link { margin: 0; }
+    .level-badge { padding: 7px 11px; border-radius: 99px; background: var(--theme-soft, #eef8f7); color: var(--theme-color, #168d83); font-size: 11px; font-weight: 800; }
+    .score-pill { padding: 8px 12px; border: 1px solid var(--line); border-radius: 11px; color: #698293; font-size: 12px; font-weight: 750; }
+    .score-cluster { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    .streak-badge { display: inline-flex; align-items: center; gap: 5px; padding: 8px 11px; border: 1px solid #f0d99c; border-radius: 11px; background: #fff8df; color: #9a6d12; font-size: 11px; font-weight: 850; }
+    .streak-badge[hidden] { display: none; }
+    .streak-badge.pop { animation: crown-pop .65s cubic-bezier(.2, 1.5, .45, 1) both; }
+    @keyframes crown-pop { 0% { transform: scale(.35) rotate(-18deg); } 65% { transform: scale(1.18) rotate(5deg); } 100% { transform: scale(1) rotate(0); } }
+    .celebration-layer { position: fixed; z-index: 9999; inset: 0; overflow: hidden; pointer-events: none; }
+    .celebration-piece { position: absolute; left: var(--origin-x); top: var(--origin-y); opacity: 0; animation: celebration-burst 1.15s cubic-bezier(.12, .68, .25, 1) forwards; will-change: transform, opacity; }
+    .celebration-piece.star { color: var(--piece-color); font-size: var(--piece-size); line-height: 1; text-shadow: 0 2px 6px #b9852c35; }
+    .celebration-piece.confetti { width: var(--piece-size); height: calc(var(--piece-size) * 1.55); border-radius: 2px; background: var(--piece-color); }
+    @keyframes celebration-burst {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.25) rotate(0); }
+      14% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(.65) rotate(var(--turn)); }
+    }
+    .progress-row { display: flex; justify-content: space-between; margin: 23px 0 8px; color: #718896; font-size: 12px; font-weight: 750; }
+    .progress-track { height: 8px; overflow: hidden; border-radius: 99px; background: #eaf1f4; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #20b5a2, #428ec4); transition: width .4s ease; }
+    .quiz-screen[data-level] .progress-fill { background: linear-gradient(90deg, var(--theme-color), var(--theme-end)); }
+    .quiz-screen[data-level] .question-tag { color: var(--theme-color); }
+    .quiz-body { display: grid; grid-template-columns: .78fr 1.22fr; gap: 34px; align-items: center; margin-top: 25px; }
+    .organ-panel { min-height: 337px; display: grid; place-items: center; position: relative; overflow: hidden; border: 1px solid var(--theme-border, #e3f0f1); border-radius: 21px; background: linear-gradient(150deg, var(--theme-soft, #eff9f8), #f4f8fc); }
+    .organ-panel::before, .organ-panel::after { content: ""; position: absolute; width: 220px; height: 220px; border: 1px solid #dceeed; border-radius: 50%; }
+    .organ-panel::after { width: 275px; height: 275px; }
+    .organ-illustration { position: relative; z-index: 1; width: min(70%, 220px); height: 230px; filter: grayscale(.82) saturate(.4) drop-shadow(0 13px 15px #265d6818); animation: organ-drift 4.2s ease-in-out infinite; transition: filter .35s ease; }
+    .organ-panel.is-revealed .organ-illustration { filter: drop-shadow(0 13px 15px #265d6818); }
+    @keyframes organ-drift { 0%, 100% { transform: translateY(3px) rotate(var(--tilt, -3deg)) scale(.96); } 50% { transform: translateY(-7px) rotate(calc(var(--tilt, -3deg) * -1)) scale(1.02); } }
+    .mystery-mark { position: absolute; z-index: 2; top: 14px; right: 15px; width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #d9e8ea; border-radius: 50%; background: #ffffffd9; color: #65949a; font-size: 14px; font-weight: 900; animation: float 3s ease-in-out infinite; }
+    .image-reveal { position: absolute; z-index: 3; bottom: 14px; padding: 7px 11px; border: 1px solid #e1ecef; border-radius: 99px; background: #ffffffed; color: #5d7b8b; cursor: pointer; font-size: 10px; font-weight: 800; transition: .18s ease; }
+    .image-reveal:hover { border-color: #9bd6ce; color: #16887f; }
+    .question-content { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+    .question-tag { color: #1aa092; font-size: 11px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .question-content h2 { margin: 10px 0 9px; color: var(--navy); font-size: 27px; letter-spacing: -.04em; }
+    .clue { margin: 0 0 18px; color: #6b8494; font-size: 14px; line-height: 1.65; }
+    .answer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .answer { min-height: 49px; padding: 10px 12px; border: 1px solid #e2edf1; border-radius: 12px; background: white; color: #38586c; text-align: left; cursor: pointer; font-size: 13px; font-weight: 750; transition: .16s ease; }
+    .answer:hover:not(:disabled) { border-color: #59bdb2; background: #f5fcfb; transform: translateY(-1px); }
+    .quiz-screen[data-level] .answer:hover:not(:disabled) { border-color: var(--theme-color); background: var(--theme-soft); }
+    .answer:disabled { cursor: default; }
+    .answer.correct { border-color: #70c9a0; background: #eaf9f0; color: #218253; }
+    .answer.incorrect { border-color: #e6a3a0; background: #fff0ef; color: #ad514b; }
+    .answer.muted { opacity: .58; }
+    .feedback { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-size: 12px; line-height: 1.55; }
+    .feedback.show { display: block; animation: appear .25s ease both; }
+    .feedback.good { background: #eef9f2; color: #367955; }
+    .feedback.bad { background: #fff7ec; color: #8d6732; }
+    .feedback strong { display: block; margin-bottom: 3px; font-size: 13px; }
+    .next-row { display: flex; justify-content: flex-end; margin-top: 13px; }
+    .next-row .primary-btn { min-height: 43px; padding: 0 17px; font-size: 12px; }
+
+    .result-screen { min-height: 600px; display: grid; place-items: center; padding: 45px 24px; background: radial-gradient(ellipse at 50% 4%, var(--theme-soft, #dff5f0), transparent 46%), linear-gradient(#f9fcfd, #f4f9fb); text-align: center; }
+    .result-card { width: min(100%, 570px); }
+    .result-medal { width: 82px; height: 82px; display: grid; place-items: center; margin: auto; border: 8px solid var(--theme-soft, #d8f2ed); border-radius: 50%; background: #fff; font-size: 35px; box-shadow: 0 8px 22px #2c847b18; }
+    .result-screen h2 { margin: 18px 0 7px; color: var(--navy); font-size: 36px; letter-spacing: -.045em; }
+    .result-screen .result-subtitle { margin: 0; color: #728a99; font-size: 14px; }
+    .score-total { margin: 25px 0 19px; color: var(--theme-color, #159e92); font-size: 56px; font-weight: 900; letter-spacing: -.06em; }
+    .score-total small { color: #79909d; font-size: 18px; font-weight: 700; letter-spacing: 0; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin: 0 auto 25px; }
+    .stat { padding: 17px 10px; border: 1px solid #e5eef1; border-radius: 15px; background: #fff; }
+    .stat strong { display: block; color: var(--navy); font-size: 24px; }
+    .stat span { color: #8195a1; font-size: 11px; font-weight: 750; }
+    .result-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .secondary-btn { border: 1px solid #dce9ed; background: white; color: #527082; }
+    .secondary-btn:hover { border-color: #b7d9d8; background: #f5fbfb; }
+    .footer { margin-top: 13px; color: #9aabb4; text-align: center; font-size: 11px; }
+
+    @media (max-width: 720px) {
+      body { padding: 13px; }
+      .shell { min-height: auto; border-radius: 21px; }
+      .topbar { flex-wrap: wrap; margin-bottom: 12px; }
+      .top-note { display: none; }
+      .audio-toggle { margin-left: auto; }
+      .hero { min-height: 0; grid-template-columns: 1fr; padding: 42px 27px 28px; }
+      .hero-copy { max-width: none; }
+      .hero-copy > p { font-size: 14px; }
+      .hero-art { min-height: 255px; }
+      .art-halo { width: 215px; }
+      .hero-heart { width: 160px; height: 160px; }
+      .hero-mascot { left: 7%; bottom: 27px; }
+      .hero-mascot-art { width: 68px; height: 74px; }
+      .float-card.one { top: 20px; left: 6%; }
+      .float-card.two { right: 3%; bottom: 22px; }
+      .level-screen { min-height: 0; padding: 42px 20px; }
+      .level-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 25px; }
+      .level-card { min-height: 0; display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 3px 12px; padding: 15px; }
+      .level-icon { grid-row: span 2; }
+      .level-card h3 { margin: 0; }
+      .level-card p { grid-column: 2; }
+      .level-card .count { grid-column: 3; grid-row: 1 / span 2; margin: 0; }
+      .quiz-screen { padding: 21px 17px 25px; }
+      .quiz-head { flex-wrap: wrap; }
+      .quiz-head .level-badge { margin-left: auto; }
+      .quiz-head .score-cluster { flex: 1 0 100%; }
+      .quiz-body { grid-template-columns: 1fr; gap: 21px; margin-top: 19px; }
+      .organ-panel { min-height: 230px; }
+      .organ-illustration { height: 165px; }
+      .question-content h2 { font-size: 23px; }
+      .answer-grid { gap: 8px; }
+      .answer { font-size: 12px; }
+      .result-screen { min-height: 570px; }
+    }
+    @media (max-width: 390px) {
+      .brand { font-size: 12px; }
+      .answer-grid { grid-template-columns: 1fr; }
+      .score-pill { font-size: 10px; }
+      .level-screen { padding-inline: 16px; }
+      .level-card { grid-template-columns: 44px minmax(0, 1fr); }
+      .level-card .count { grid-column: 2; grid-row: 3; margin-top: 4px; }
+      .quiz-head .score-cluster { gap: 6px; }
+      .streak-badge { padding: 7px 8px; font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <span class="tag">Alumno 3</span>
-    <h1>Órganos</h1>
-    <p><strong>Esta es la carpeta de trabajo asignada para esta actividad.</strong></p>
-    <p>Reemplaza esta plantilla con tu actividad interactiva desarrollada con HTML, CSS y JavaScript.</p>
-    <p>Incluye tu nombre, grupo, objetivo, instrucciones claras y retroalimentación para quien utilice la actividad.</p>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">+</span> AULA DE ANATOMÍA</div>
+      <div class="top-note">Aprender también puede ser un juego</div>
+      <button class="audio-toggle" id="audio-toggle" type="button" aria-pressed="false">♫ Música: apagada</button>
+    </header>
+
+    <div class="shell">
+      <section class="screen active" id="home-screen" aria-labelledby="main-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span aria-hidden="true">✦</span> Reto de anatomía humana</div>
+            <h1 id="main-title">ADIVINA<br>EL <span>ÓRGANO</span></h1>
+            <p>Lee las pistas, observa las ilustraciones y demuestra todo lo que sabes del cuerpo humano. ¿Listo para el reto?</p>
+            <button class="primary-btn" id="start-button">Comenzar juego <span aria-hidden="true">→</span></button>
+            <div class="hero-meta">
+              <span>◷ 15 preguntas</span>
+              <span>♡ Aprende jugando</span>
+              <span>✚ Para futuros profesionales</span>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-halo"></div>
+            <div class="float-card one">15 preguntas<strong>3 niveles</strong></div>
+            <svg class="hero-heart" viewBox="0 0 220 220" role="img" aria-label="Ilustración decorativa de un corazón">
+              <defs><linearGradient id="heartGradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f27f83"/><stop offset="1" stop-color="#dc4f70"/></linearGradient></defs>
+              <path d="M111 191C91 173 35 127 26 89 17 51 46 27 75 37c17 6 28 20 34 31 9-16 25-32 46-32 29 0 48 25 41 54-9 37-57 83-85 101Z" fill="url(#heartGradient)"/>
+              <path d="M108 68c-1-25 4-43 21-48 12-4 23 3 26 13 3 10-1 18-9 24l-13 12" fill="none" stroke="#bd4969" stroke-width="12" stroke-linecap="round"/>
+              <path d="M79 54c-5-16-2-29 11-35 12-5 24 0 28 12 3 8 1 17-5 25" fill="none" stroke="#f59a9b" stroke-width="12" stroke-linecap="round"/>
+              <path d="M68 90c10-8 18 2 24 11s10 12 17 5 12-20 21-15 9 18 17 18 13-7 21-12" fill="none" stroke="#ffd6d0" stroke-width="6" stroke-linecap="round"/>
+              <path d="M54 111c12 5 17 18 20 31m80-34c-12 7-17 20-20 33" fill="none" stroke="#cb4766" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+            </svg>
+            <div class="hero-mascot" aria-hidden="true">
+              <div class="hero-mascot-art" id="hero-mascot-art"></div>
+              <span class="hero-mascot-label">Pulsito</span>
+            </div>
+            <div class="float-card two">Hecho para aprender<strong>¡Tú puedes!</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen level-screen" id="level-screen" aria-labelledby="level-title">
+        <div class="section-heading">
+          <div class="eyebrow">✦ Elige tu desafío</div>
+          <h2 id="level-title">¿Qué nivel jugamos?</h2>
+          <p>Todos los niveles tienen 15 preguntas y suman 10 puntos por acierto. ¡Logra 3 seguidas para ganar una corona!</p>
+        </div>
+        <div class="level-grid" role="group" aria-label="Selecciona un nivel de dificultad">
+          <button class="level-card selected" data-level="facil" aria-pressed="true">
+            <span class="level-icon" aria-hidden="true">🌱</span><h3>Fácil</h3>
+            <p>Funciones esenciales y pistas directas.</p><span class="count">PARA EMPEZAR</span>
+          </button>
+          <button class="level-card" data-level="intermedio" aria-pressed="false">
+            <span class="level-icon" aria-hidden="true">🩺</span><h3>Intermedio</h3>
+            <p>Nuevos órganos y pistas sobre su ubicación y función.</p><span class="count">SUBE EL RETO</span>
+          </button>
+          <button class="level-card" data-level="dificil" aria-pressed="false">
+            <span class="level-icon" aria-hidden="true">🧠</span><h3>Difícil</h3>
+            <p>Estructuras especializadas y pistas más técnicas.</p><span class="count">NIVEL EXPERTO</span>
+          </button>
+        </div>
+        <div class="level-actions">
+          <button class="primary-btn" id="play-button">¡A jugar! <span aria-hidden="true">→</span></button>
+          <button class="back-link" id="home-button">← Volver al inicio</button>
+        </div>
+      </section>
+
+      <section class="screen quiz-screen" id="quiz-screen" aria-label="Pregunta del juego">
+        <div class="quiz-head">
+          <button class="back-link" id="quit-button">← Salir</button>
+          <span class="level-badge" id="level-badge">NIVEL FÁCIL</span>
+          <div class="score-cluster">
+            <span class="streak-badge" id="streak-badge" hidden aria-live="polite">👑 <span id="streak-count">3</span> seguidas</span>
+            <span class="score-pill">✦ <span id="score">0</span> puntos</span>
+          </div>
+        </div>
+        <div class="progress-row"><span id="question-counter">PREGUNTA 1 DE 15</span><span id="progress-percent">7%</span></div>
+        <div class="progress-track" role="progressbar" aria-label="Avance del juego" aria-valuemin="0" aria-valuemax="15" aria-valuenow="1">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="quiz-body">
+          <div class="organ-panel">
+            <svg id="organ-illustration" class="organ-illustration" viewBox="0 0 200 200" role="img" aria-label="Ilustración del órgano"></svg>
+            <span class="mystery-mark" aria-hidden="true">?</span>
+            <button class="image-reveal" id="image-reveal" type="button" aria-pressed="false">Revelar colores</button>
+          </div>
+          <div class="question-content">
+            <span class="question-tag">¿Quién soy?</span>
+            <h2 id="question-title">Descubre el órgano</h2>
+            <p class="clue" id="clue"></p>
+            <div class="mascot-coach" id="mascot-coach" data-mood="neutral" role="status" aria-live="polite">
+              <div class="mascot-figure" id="mascot-illustration" aria-hidden="true"></div>
+              <div class="mascot-copy"><strong>Pulsito</strong><span id="mascot-message">¡Tú puedes! Lee la pista.</span></div>
+            </div>
+            <div class="answer-grid" id="answer-grid" role="group" aria-label="Opciones de respuesta"></div>
+            <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+            <div class="next-row"><button class="primary-btn" id="next-button" hidden>Siguiente pregunta →</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen result-screen" id="result-screen" aria-labelledby="result-title">
+        <div class="result-card">
+          <div class="result-medal" id="result-medal" aria-hidden="true">🏆</div>
+          <div class="eyebrow">Reto completado</div>
+          <h2 id="result-title">¡Gran trabajo!</h2>
+          <p class="result-subtitle" id="result-message">Terminaste el desafío de anatomía.</p>
+          <div class="score-total"><span id="final-score">0</span><small> / 150 puntos</small></div>
+          <div class="stats">
+            <div class="stat"><strong id="correct-count">0</strong><span>ACIERTOS</span></div>
+            <div class="stat"><strong id="wrong-count">0</strong><span>ERRORES</span></div>
+            <div class="stat"><strong id="level-result">Fácil</strong><span>NIVEL</span></div>
+          </div>
+          <div class="result-actions">
+            <button class="primary-btn" id="replay-button">Jugar de nuevo ↻</button>
+            <button class="secondary-btn" id="levels-button">Elegir otro nivel</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="footer">Una aventura educativa para descubrir el cuerpo humano · Contenido con fines educativos</footer>
   </main>
+  <span class="visually-hidden" id="audio-status" aria-live="polite"></span>
+  <div class="celebration-layer" id="celebration-layer" aria-hidden="true"></div>
+
+  <script>
+    "use strict";
+
+    const questions = {
+      facil: [
+        { organ: "Corazón", id: "heart", clue: "Trabajo sin descanso para impulsar la sangre por todo el cuerpo. ¿Quién soy?", explain: "El corazón es un músculo que bombea sangre y ayuda a llevar oxígeno y nutrientes a los tejidos.", options: ["Corazón", "Pulmones", "Estómago", "Riñones"] },
+        { organ: "Pulmones", id: "lungs", clue: "Cuando respiras, ayudo a que el oxígeno entre en la sangre y a que salga dióxido de carbono.", explain: "En los pulmones ocurre el intercambio de gases: el oxígeno pasa a la sangre y el dióxido de carbono se elimina al exhalar.", options: ["Hígado", "Pulmones", "Vejiga", "Páncreas"] },
+        { organ: "Cerebro", id: "brain", clue: "Coordino tus pensamientos, sentidos, memoria y muchos de tus movimientos.", explain: "El cerebro forma parte del sistema nervioso y procesa información para coordinar funciones del cuerpo.", options: ["Cerebro", "Corazón", "Bazo", "Intestino grueso"] },
+        { organ: "Estómago", id: "stomach", clue: "Recibo los alimentos y los mezclo con jugos digestivos para ayudar a descomponerlos.", explain: "El estómago mezcla los alimentos y los jugos gástricos; luego, el contenido continúa hacia el intestino delgado.", options: ["Vejiga", "Riñón", "Estómago", "Tiroides"] },
+        { organ: "Riñones", id: "kidneys", clue: "Filtro la sangre, ayudo a regular el agua y las sales, y produzco orina.", explain: "Los riñones filtran la sangre para retirar desechos y exceso de agua, que forman parte de la orina.", options: ["Páncreas", "Riñones", "Pulmones", "Piel"] },
+        { organ: "Piel", id: "skin", clue: "Cubro y protejo el cuerpo; además, soy el órgano más grande.", explain: "La piel es una barrera protectora, ayuda a regular la temperatura y permite percibir sensaciones.", options: ["Piel", "Hígado", "Apéndice", "Corazón"] },
+        { organ: "Vejiga", id: "bladder", clue: "Guardo temporalmente la orina hasta que el cuerpo la expulsa.", explain: "La vejiga es un órgano muscular que almacena la orina que llega desde los riñones.", options: ["Vejiga", "Intestino delgado", "Cerebro", "Vesícula biliar"] },
+        { organ: "Hígado", id: "liver", clue: "Produzco bilis y proceso nutrientes y muchas sustancias que circulan por la sangre.", explain: "El hígado realiza numerosas tareas: procesa nutrientes, produce bilis y participa en el metabolismo.", options: ["Bazo", "Hígado", "Estómago", "Tiroides"] },
+        { organ: "Intestino delgado", id: "smallintestine", clue: "Aquí se absorbe la mayor parte de los nutrientes de los alimentos digeridos.", explain: "El intestino delgado completa gran parte de la digestión y absorbe la mayoría de los nutrientes.", options: ["Intestino delgado", "Intestino grueso", "Páncreas", "Riñón"] },
+        { organ: "Páncreas", id: "pancreas", clue: "Produzco enzimas para la digestión y hormonas como la insulina.", explain: "El páncreas ayuda a la digestión y produce insulina, una hormona que participa en el control de la glucosa.", options: ["Páncreas", "Vejiga", "Pulmón", "Apéndice"] },
+        { organ: "Intestino grueso", id: "largeintestine", clue: "Absorbo agua de los restos de la digestión y ayudo a formar las heces.", explain: "El intestino grueso absorbe agua y electrolitos y participa en la formación y el transporte de las heces.", options: ["Hígado", "Intestino grueso", "Estómago", "Bazo"] },
+        { organ: "Tiroides", id: "thyroid", clue: "Estoy en la parte anterior del cuello y produzco hormonas que influyen en el metabolismo.", explain: "La tiroides produce hormonas que contribuyen a regular el metabolismo y otras funciones del organismo.", options: ["Tiroides", "Corazón", "Vesícula biliar", "Riñones"] },
+        { organ: "Vesícula biliar", id: "gallbladder", clue: "Almaceno y concentro la bilis que produce el hígado.", explain: "La vesícula biliar almacena bilis y la libera al intestino delgado para ayudar a digerir las grasas.", options: ["Páncreas", "Vesícula biliar", "Vejiga", "Bazo"] },
+        { organ: "Bazo", id: "spleen", clue: "Formo parte del sistema linfático y ayudo a filtrar la sangre.", explain: "El bazo participa en la respuesta inmunitaria y filtra la sangre, entre otras funciones.", options: ["Bazo", "Estómago", "Pulmones", "Apéndice"] },
+        { organ: "Apéndice", id: "appendix", clue: "Soy una pequeña prolongación unida al inicio del intestino grueso.", explain: "El apéndice es una pequeña estructura conectada al ciego; puede participar en funciones relacionadas con el tejido inmunitario intestinal.", options: ["Apéndice", "Tiroides", "Corazón", "Intestino delgado"] }
+      ],
+      intermedio: [
+        { organ: "Esófago", id: "esophagus", clue: "Después de tragar, empujo el alimento hacia el estómago mediante ondas musculares.", explain: "El esófago transporta alimentos y líquidos desde la faringe al estómago mediante movimientos llamados peristálticos.", options: ["Esófago", "Tráquea", "Laringe", "Aorta"] },
+        { organ: "Aorta", id: "aorta", clue: "Soy la arteria de mayor calibre y recibo sangre directamente del ventrículo izquierdo.", explain: "La aorta distribuye sangre oxigenada desde el ventrículo izquierdo hacia la circulación sistémica.", options: ["Vena cava", "Aorta", "Arteria pulmonar", "Esófago"] },
+        { organ: "Diafragma", id: "diaphragm", clue: "Al contraerme desciendo y ayudo a que el aire entre en los pulmones.", explain: "El diafragma es el principal músculo de la inspiración. Al contraerse, aumenta el volumen de la cavidad torácica.", options: ["Pleura", "Diafragma", "Pericardio", "Laringe"] },
+        { organ: "Médula espinal", id: "spinalcord", clue: "Llevo señales entre el encéfalo y el cuerpo, y participo en respuestas reflejas.", explain: "La médula espinal forma parte del sistema nervioso central y comunica el encéfalo con muchos nervios del cuerpo.", options: ["Médula espinal", "Médula ósea", "Nervio óptico", "Timo"] },
+        { organ: "Laringe", id: "larynx", clue: "Estoy en el cuello, conecto con la tráquea y albergo las cuerdas vocales.", explain: "La laringe conduce el aire y contiene los pliegues vocales, que participan en la producción de la voz.", options: ["Laringe", "Esófago", "Tiroides", "Tráquea"] },
+        { organ: "Tráquea", id: "trachea", clue: "Mis anillos de cartílago mantienen abierta la vía por la que pasa el aire hacia los bronquios.", explain: "La tráquea conduce el aire desde la laringe hacia los bronquios; sus anillos cartilaginosos ayudan a mantenerla abierta.", options: ["Tráquea", "Aorta", "Esófago", "Uréter"] },
+        { organ: "Glándulas suprarrenales", id: "adrenals", clue: "Estoy sobre cada riñón y produzco hormonas como cortisol y adrenalina.", explain: "Las glándulas suprarrenales se ubican sobre los riñones. Sus regiones producen distintas hormonas, entre ellas cortisol y adrenalina.", options: ["Glándulas suprarrenales", "Tiroides", "Páncreas", "Paratiroides"] },
+        { organ: "Timo", id: "thymus", clue: "Durante la infancia ayudo a que maduren linfocitos T; estoy detrás del esternón.", explain: "El timo participa en la maduración de linfocitos T y suele ser más grande y activo durante la infancia.", options: ["Bazo", "Timo", "Médula ósea", "Tiroides"] },
+        { organ: "Útero", id: "uterus", clue: "Mi revestimiento cambia durante el ciclo menstrual y puedo alojar el desarrollo de un embarazo.", explain: "El útero es un órgano muscular. Su endometrio cambia durante el ciclo y puede alojar el desarrollo embrionario y fetal.", options: ["Ovario", "Útero", "Vejiga", "Próstata"] },
+        { organ: "Ovarios", id: "ovaries", clue: "Produzco óvulos y hormonas como estrógeno y progesterona.", explain: "Los ovarios producen ovocitos y secretan hormonas sexuales, entre ellas estrógenos y progesterona.", options: ["Ovarios", "Testículos", "Glándulas suprarrenales", "Útero"] },
+        { organ: "Corazón", id: "heart", clue: "Mis cuatro cavidades mantienen separados los circuitos pulmonar y sistémico.", explain: "Las cavidades derechas bombean sangre hacia los pulmones; las izquierdas la envían al resto del cuerpo.", options: ["Corazón", "Pulmones", "Aorta", "Hígado"] },
+        { organ: "Hígado", id: "liver", clue: "Además de fabricar bilis, almaceno glucógeno y produzco proteínas plasmáticas.", explain: "El hígado almacena energía como glucógeno, produce proteínas como la albúmina y fabrica bilis.", options: ["Páncreas", "Hígado", "Bazo", "Vesícula biliar"] },
+        { organ: "Riñones", id: "kidneys", clue: "Mis nefronas filtran la sangre y ajustan qué agua y electrolitos vuelven al organismo.", explain: "Las nefronas son las unidades funcionales renales y regulan la composición de la sangre y la orina.", options: ["Uréteres", "Riñones", "Vejiga", "Glándulas suprarrenales"] },
+        { organ: "Páncreas", id: "pancreas", clue: "Una parte mía libera hormonas a la sangre y otra secreta enzimas digestivas.", explain: "El páncreas tiene función endocrina, con hormonas como insulina, y exocrina, con enzimas que ayudan a la digestión.", options: ["Páncreas", "Hígado", "Estómago", "Tiroides"] },
+        { organ: "Intestino delgado", id: "smallintestine", clue: "Mis vellosidades aumentan la superficie que absorbe nutrientes de los alimentos.", explain: "Las vellosidades y microvellosidades del intestino delgado amplían la superficie para absorber nutrientes.", options: ["Intestino grueso", "Estómago", "Intestino delgado", "Esófago"] }
+      ],
+      dificil: [
+        { organ: "Hipófisis", id: "pituitary", clue: "Aunque soy pequeña, libero hormonas que regulan otras glándulas; mi actividad recibe señales del hipotálamo.", explain: "La hipófisis produce o libera varias hormonas y se comunica estrechamente con el hipotálamo para regular funciones endocrinas.", options: ["Hipófisis", "Tiroides", "Glándula suprarrenal", "Páncreas"] },
+        { organ: "Hipotálamo", id: "hypothalamus", clue: "Integro señales nerviosas y endocrinas y contribuyo a regular temperatura, hambre y sed.", explain: "El hipotálamo participa en la homeostasis y controla funciones autónomas y endocrinas, en parte a través de la hipófisis.", options: ["Hipotálamo", "Hipófisis", "Cerebelo", "Tálamo"] },
+        { organ: "Epiglotis", id: "epiglottis", clue: "Durante la deglución ayudo a dirigir el alimento lejos de la entrada de la vía respiratoria.", explain: "La epiglotis es una lámina de cartílago que participa en proteger la entrada de la laringe al tragar.", options: ["Úvula", "Epiglotis", "Laringe", "Tráquea"] },
+        { organ: "Pleura", id: "pleura", clue: "Mis dos hojas rodean cada pulmón y el líquido entre ellas reduce la fricción respiratoria.", explain: "La pleura visceral y la parietal recubren los pulmones y la cavidad torácica; el líquido pleural facilita su deslizamiento.", options: ["Pericardio", "Pleura", "Diafragma", "Peritoneo"] },
+        { organ: "Pericardio", id: "pericardium", clue: "Soy un saco de dos capas alrededor del corazón; el líquido pericárdico facilita su movimiento.", explain: "El pericardio envuelve el corazón y el líquido de su cavidad reduce la fricción durante los latidos.", options: ["Pleura", "Pericardio", "Endocardio", "Miocardio"] },
+        { organ: "Uréteres", id: "ureters", clue: "Transporto la orina desde la pelvis renal hasta la vejiga mediante contracciones peristálticas.", explain: "Los uréteres son conductos musculares que llevan la orina de los riñones a la vejiga.", options: ["Uréteres", "Uretra", "Túbulos renales", "Conductos biliares"] },
+        { organ: "Duodeno", id: "duodenum", clue: "Soy la primera porción del intestino delgado y recibo bilis y secreciones pancreáticas.", explain: "El duodeno recibe el contenido que sale del estómago y secreciones que ayudan a continuar la digestión.", options: ["Íleon", "Duodeno", "Colon", "Esófago"] },
+        { organ: "Íleon terminal", id: "ileum", clue: "En mi tramo final se absorben vitamina B12 unida al factor intrínseco y sales biliares.", explain: "El íleon terminal es importante para absorber vitamina B12 con su factor intrínseco y recuperar sales biliares.", options: ["Duodeno", "Yeyuno", "Íleon terminal", "Ciego"] },
+        { organ: "Retina", id: "retina", clue: "Mis conos y bastones convierten la luz en señales que viajan al cerebro.", explain: "La retina contiene fotorreceptores: los conos participan en la visión del color y los bastones son sensibles a niveles bajos de luz.", options: ["Córnea", "Retina", "Iris", "Cristalino"] },
+        { organ: "Cóclea", id: "cochlea", clue: "Esta estructura en espiral del oído interno transforma vibraciones en señales nerviosas para la audición.", explain: "En la cóclea, las células ciliadas convierten vibraciones mecánicas en señales que el sistema nervioso interpreta como sonido.", options: ["Cóclea", "Tímpano", "Canales semicirculares", "Trompa auditiva"] },
+        { organ: "Corazón", id: "heart", clue: "Mi nodo sinoauricular inicia normalmente el impulso eléctrico que marca el ritmo cardíaco.", explain: "El nodo sinoauricular es el marcapasos natural del corazón y suele iniciar el impulso que coordina cada latido.", options: ["Corazón", "Aorta", "Pulmones", "Nervio vago"] },
+        { organ: "Pulmones", id: "lungs", clue: "En la membrana alveolocapilar, los gases difunden siguiendo gradientes de presión parcial.", explain: "El oxígeno y el dióxido de carbono atraviesan la membrana alveolocapilar por difusión, siguiendo sus gradientes de presión parcial.", options: ["Pleura", "Pulmones", "Tráquea", "Diafragma"] },
+        { organ: "Cerebro", id: "brain", clue: "Una barrera formada principalmente por uniones estrechas endoteliales regula el paso de sustancias hacia mi tejido.", explain: "La barrera hematoencefálica regula selectivamente el intercambio entre la sangre y el tejido nervioso.", options: ["Médula espinal", "Cerebro", "Hipotálamo", "Hipófisis"] },
+        { organ: "Riñones", id: "kidneys", clue: "Células yuxtaglomerulares liberan renina, que participa en la regulación de la presión arterial.", explain: "La renina renal participa en el sistema renina-angiotensina-aldosterona, relacionado con la presión arterial y el equilibrio de líquidos.", options: ["Riñones", "Glándulas suprarrenales", "Vejiga", "Uréteres"] },
+        { organ: "Tiroides", id: "thyroid", clue: "Mis células foliculares producen T3 y T4 usando yodo; las células C producen calcitonina.", explain: "Las células foliculares tiroideas producen T3 y T4; las células parafoliculares o C secretan calcitonina.", options: ["Paratiroides", "Tiroides", "Hipófisis", "Timo"] }
+      ]
+    };
+
+    const levelNames = { facil: "Fácil", intermedio: "Intermedio", dificil: "Difícil" };
+    const palettes = {
+      heart: ["#e96577", "#bd345b"],
+      lungs: ["#ff9b9e", "#e36c83"],
+      brain: ["#e99ab1", "#c977a0"],
+      liver: ["#b96b5d", "#8f4649"],
+      pancreas: ["#e8b17a", "#c98259"],
+      kidneys: ["#b96d85", "#8f4568"],
+      stomach: ["#e98e9a", "#c65f77"],
+      smallintestine: ["#e6a77d", "#ca755e"],
+      bladder: ["#e7b77e", "#c5895d"],
+      skin: ["#f1bd9d", "#d99478"],
+      largeintestine: ["#d99079", "#b86467"],
+      thyroid: ["#d889a4", "#ad5d82"],
+      gallbladder: ["#9ab96b", "#6e9855"],
+      spleen: ["#a66c91", "#784b7a"],
+      appendix: ["#e6a77d", "#bd7165"],
+      esophagus: ["#e79a9b", "#bd6576"],
+      aorta: ["#ea7f83", "#bc4c63"],
+      diaphragm: ["#e7a77e", "#bb755e"],
+      spinalcord: ["#efb77d", "#c58c5c"],
+      larynx: ["#9fb5cf", "#647da2"],
+      trachea: ["#8fbaca", "#5f8da5"],
+      adrenals: ["#d9b17a", "#aa8052"],
+      thymus: ["#d99ab3", "#aa6686"],
+      uterus: ["#d985a1", "#aa5878"],
+      ovaries: ["#d995af", "#aa6388"],
+      pituitary: ["#cf9ec8", "#976ca1"],
+      hypothalamus: ["#d59ac0", "#9d638f"],
+      epiglottis: ["#d9a178", "#a97656"],
+      pleura: ["#95bdc0", "#638e99"],
+      pericardium: ["#e598a2", "#b86478"],
+      ureters: ["#d9a56d", "#a8774d"],
+      duodenum: ["#e7a27b", "#bf705f"],
+      ileum: ["#dfab7c", "#b77a5b"],
+      retina: ["#df9f9e", "#b86f7d"],
+      cochlea: ["#e1aa7b", "#af7655"]
+    };
+
+    function organSvg(id) {
+      const [light, dark] = palettes[id];
+      const paths = {
+        heart: '<path d="M100 169C84 155 39 119 35 87 30 55 56 39 78 49c10 5 17 13 22 22 8-14 20-24 34-24 23 0 37 19 31 43-7 28-43 64-65 79Z"/><path d="M92 55c-5-19-1-34 12-39 10-4 20 2 22 11 2 8-2 14-9 19" fill="none" stroke="#873e61" stroke-width="9" stroke-linecap="round"/><path d="M57 94c10-7 15 3 21 9 5 6 10 5 15-3 5-9 11-13 17-7s7 16 15 15 12-8 19-9" fill="none" stroke="#ffd0cc" stroke-width="5" stroke-linecap="round"/>',
+        lungs: '<path d="M94 55v40c-8-19-17-35-27-35-13 0-22 26-28 51-6 28 2 42 21 42 17 0 29-8 34-25V55Zm12 0v40c8-19 17-35 27-35 13 0 22 26 28 51 6 28-2 42-21 42-17 0-29-8-34-25V55Z"/><path d="M100 40v60m0-31L83 82m17-13 17 13" fill="none" stroke="#a95776" stroke-width="7" stroke-linecap="round"/>',
+        brain: '<path d="M101 42c-14-17-39-8-38 10-17-2-26 16-17 29-15 14-6 34 8 37-4 17 10 29 25 25 5 15 21 18 30 7 11 10 27 4 28-10 18 4 30-10 24-26 16-10 12-33-2-39 8-18-6-34-22-29-5-16-23-20-36-8Z"/><path d="M100 45v103M67 58c15 2 17 16 8 24m-26 8c14-3 22 7 20 18m10 22c8-7 15-7 21-1m27-70c-14 2-17 15-8 24m26 7c-15-2-22 8-18 20m-10 19c-6-7-13-7-20-2" fill="none" stroke="#fff0ed" stroke-width="4" stroke-linecap="round"/>',
+        liver: '<path d="M34 95c8-32 39-48 77-44 20 2 36-9 49-6 10 2 11 14 8 24-5 18-7 40-20 55-16 19-43 23-68 20-24-3-56-11-46-49Z"/><path d="M108 54c-3 24 4 39 20 49 12 7 25 8 39 5" fill="none" stroke="#e6aa86" stroke-width="5" stroke-linecap="round"/>',
+        pancreas: '<path d="M30 101c16-16 28-14 44-10 12 3 18-1 28-8 17-12 34-8 39 3 4 9-5 18-16 22-13 5-20 2-31 7-18 8-34 27-51 18-14-7-24-20-13-32Z"/><path d="m52 103 12 4m15-13 10 5m10-17 9 5m9 21 11 4" stroke="#f9d1a4" stroke-width="5" stroke-linecap="round"/>',
+        kidneys: '<path d="M76 53C49 42 33 63 34 94c1 24 13 44 31 44 17 0 25-17 24-37-1-16 2-40-13-48Zm48 0c27-11 43 10 42 41-1 24-13 44-31 44-17 0-25-17-24-37 1-16-2-40 13-48Z"/><path d="M79 102c12 4 20 10 21 20v23m21-43c-12 4-20 10-21 20" fill="none" stroke="#f2c3c4" stroke-width="6" stroke-linecap="round"/>',
+        stomach: '<path d="M93 42c-1 28 6 38 23 39 21 1 39 13 40 37 1 27-18 45-45 44-24-1-47-17-47-43 0-17 10-30 20-39 9-9 10-20 9-38Z"/><path d="M94 62c-1 22-6 33-16 43" fill="none" stroke="#f7c0ba" stroke-width="6" stroke-linecap="round"/>',
+        smallintestine: '<path d="M48 54h103c10 0 14 10 6 17l-15 11 15 12-15 12 15 12-15 12 15 12-15 12H54c-10 0-13-10-5-17l14-10-15-12 15-12-15-12 15-12-15-12 10-9Z"/><path d="M67 63h72M77 80h53m-57 20h60m-53 20h49m-46 20h45" fill="none" stroke="#f8d0b1" stroke-width="5" stroke-linecap="round"/>',
+        bladder: '<path d="M68 57c5 11 10 13 32 13s27-2 32-13v16c0 12 13 20 16 34 7 30-14 47-48 47s-55-17-48-47c3-14 16-22 16-34V57Z"/><path d="M100 153v24" fill="none" stroke="#ffe0ad" stroke-width="7" stroke-linecap="round"/>',
+        skin: '<path d="M37 67c9-14 18-14 27 0s18 14 27 0 18-14 27 0 18 14 27 0 18-14 27 0v66H37V67Z"/><path d="M37 88c9-14 18-14 27 0s18 14 27 0 18-14 27 0 18 14 27 0 18-14 27 0v45H37V88Z" fill="#f3c59a"/><path d="M50 106h100v27H50z" fill="#e7a37e"/><path d="M57 73v12m24-15v18m25-16v14m24-16v18m22-15v14" stroke="#fff0dc" stroke-width="4" stroke-linecap="round"/>',
+        largeintestine: '<path d="M63 53c-12 0-19 9-19 22v47c0 13 8 22 20 22h11v-17H64V77h19V61c0-5-7-8-20-8Zm74 0c12 0 19 9 19 22v47c0 13-8 22-20 22h-11v-17h11V77h-19V61c0-5 7-8 20-8Z"/><path d="M81 61h38v20H81zm0 20h38v18H81zm0 18h38v19H81zm0 19h38v22H81z"/><path d="M100 140v24" stroke="#a95776" stroke-width="8" stroke-linecap="round"/>',
+        thyroid: '<path d="M93 57c-21-19-45 1-36 24 4 11 15 18 27 18 5 0 11-4 16-10 5 6 11 10 16 10 12 0 23-7 27-18 9-23-15-43-36-24-3 3-5 7-7 11-2-4-4-8-7-11Z"/><path d="M100 92v19" stroke="#9e557a" stroke-width="7" stroke-linecap="round"/>',
+        gallbladder: '<path d="M100 42c13 20 27 36 27 61 0 24-12 47-27 53-15-6-27-29-27-53 0-25 14-41 27-61Z"/><path d="M100 44v-15" stroke="#6c8b4e" stroke-width="6" stroke-linecap="round"/>',
+        spleen: '<path d="M62 50c21-15 48-5 65 15 15 18 17 45 4 65-10 14-23 23-39 18-19-6-39-27-44-48-5-20-2-39 14-50Z"/><path d="M76 70c-3 26 12 45 36 58" fill="none" stroke="#dfb1ca" stroke-width="5" stroke-linecap="round"/>',
+        appendix: '<path d="M59 57c0-11 8-18 18-18h44c12 0 20 8 20 20v23c0 11-7 17-17 17H90v-17h34V57H78v57c0 13 8 21 20 21h15v17H98c-23 0-39-15-39-39V57Z"/><path d="M113 126c15 0 20 8 17 21-2 12-9 18-18 14-9-5-8-17 1-35Z" />',
+        esophagus: '<path d="M81 32c-3 15 1 27 9 36 7 8 8 15 4 25-8 20-7 42 0 74h13c7-32 8-54 0-74-4-10-3-17 4-25 8-9 12-21 9-36H81Z"/><path d="M88 43h24m-23 15h22m-19 18h16m-14 17h12" fill="none" stroke="#f8d7c8" stroke-width="4" stroke-linecap="round"/>',
+        aorta: '<path d="M102 164v-55c0-19 14-28 30-28h14c17 0 27-11 27-26 0-14-10-24-24-24-16 0-24 11-24 27v18h-23V58c0-16-9-27-24-27-14 0-24 10-24 24 0 15 10 26 27 26h12c16 0 30 9 30 28v55Z"/><path d="M68 53v25m33-20v23m32-10v20" fill="none" stroke="#ffd1c4" stroke-width="5" stroke-linecap="round"/>',
+        diaphragm: '<path d="M31 122c17-41 41-60 69-60s52 19 69 60c-20-10-42-15-69-15s-49 5-69 15Z"/><path d="M34 128c20-12 42-18 66-18s46 6 66 18" fill="none" stroke="#f5d2b2" stroke-width="7" stroke-linecap="round"/>',
+        spinalcord: '<path d="M85 28c-10 8-10 19 0 27-10 9-10 19 0 28-10 9-10 19 0 28-10 9-10 19 0 28-10 9-10 20 0 31h30c10-11 10-22 0-31 10-9 10-19 0-28 10-9 10-19 0-28 10-9 10-19 0-28 10-8 10-19 0-27H85Z"/><path d="M85 60 62 72m53-12 23 12M85 92 59 104m59-12 24 12M85 124l-20 12m50-12 20 12" fill="none" stroke="#f7d9bb" stroke-width="5" stroke-linecap="round"/>',
+        larynx: '<path d="M75 48 100 35l25 13 12 30-16 23h-42L63 78l12-30Zm4 57h42l-5 24H84l-5-24Zm13 27h16v30H92z"/><path d="M77 67h46m-37 16h29m-27 34h25" fill="none" stroke="#e2edf7" stroke-width="5" stroke-linecap="round"/>',
+        trachea: '<path d="M76 32h48v135H76z"/><path d="M76 47h48m-48 18h48m-48 18h48m-48 18h48m-48 18h48m-48 18h48" fill="none" stroke="#d9eef0" stroke-width="5" stroke-linecap="round"/>',
+        adrenals: '<path d="M48 91c8-19 22-29 40-28 13 1 19 10 12 19-9 11-29 18-52 9Zm104 0c-8-19-22-29-40-28-13 1-19 10-12 19 9 11 29 18 52 9Z"/><path d="M60 106c7 5 11 13 12 23m68-23c-7 5-11 13-12 23" fill="none" stroke="#f2d5a9" stroke-width="6" stroke-linecap="round"/>',
+        thymus: '<path d="M96 51c-18-20-42-8-39 14 2 15 17 25 36 34-15 12-19 31-7 42 12 11 23 3 26-9 3 12 14 20 26 9 12-11 8-30-7-42 19-9 34-19 36-34 3-22-21-34-39-14-7 8-12 17-16 27-4-10-9-19-16-27Z"/>',
+        uterus: '<path d="M81 77c-16-16-31-18-44-11l7 16c13-2 21 6 27 16 6 11 12 17 23 19v33h12v-33c11-2 17-8 23-19 6-10 14-18 27-16l7-16c-13-7-28-5-44 11-5 5-10 8-19 8s-14-3-19-8Z"/><path d="M88 97h24m-12 40v31" fill="none" stroke="#f5c7d0" stroke-width="5" stroke-linecap="round"/>',
+        ovaries: '<path d="M62 88c-17-12-34-4-34 13 0 18 18 28 37 19l23-12m50-20c17-12 34-4 34 13 0 18-18 28-37 19l-23-12" fill="none" stroke="#bd6687" stroke-width="8" stroke-linecap="round"/><ellipse cx="57" cy="111" rx="20" ry="27"/><ellipse cx="143" cy="111" rx="20" ry="27"/><circle cx="51" cy="105" r="4" fill="#fbe1c8"/><circle cx="63" cy="119" r="5" fill="#fbe1c8"/><circle cx="140" cy="104" r="4" fill="#fbe1c8"/><circle cx="150" cy="118" r="5" fill="#fbe1c8"/>',
+        pituitary: '<path d="M70 87c0-22 14-36 30-36s30 14 30 36c0 16-11 25-24 27v25c0 12-7 19-13 19s-13-7-13-19v-25C81 112 70 103 70 87Z"/><path d="M85 85c5-7 10-7 15 0s10 7 15 0" fill="none" stroke="#f5e1ef" stroke-width="5" stroke-linecap="round"/>',
+        hypothalamus: '<path d="M49 103c-7-30 14-54 43-53 10 0 17 5 22 13 12-13 34-8 39 8 19 8 19 35 4 47 6 17-8 34-25 32-10 15-30 17-41 4-20 9-42-2-42-22-10-7-10-21 0-29Z"/><path d="M103 66v62m-23-39 23 12m21-25-21 13" fill="none" stroke="#f8e2ef" stroke-width="6" stroke-linecap="round"/>',
+        epiglottis: '<path d="M100 35c22 24 37 50 32 77-4 24-19 43-32 56-13-13-28-32-32-56-5-27 10-53 32-77Z"/><path d="M100 58v83" fill="none" stroke="#f6d2b2" stroke-width="5" stroke-linecap="round"/>',
+        pleura: '<path d="M95 48v35c-9-20-18-29-28-26-14 4-21 34-23 59-2 21 8 34 25 34 15 0 25-9 26-25V48Zm10 0v35c9-20 18-29 28-26 14 4 21 34 23 59 2 21-8 34-25 34-15 0-25-9-26-25V48Z"/><path d="M49 107c9-27 19-42 31-43m71 43c-9-27-19-42-31-43" fill="none" stroke="#e6f4f1" stroke-width="5"/>',
+        pericardium: '<path d="M100 171c-19-17-50-42-53-71-3-22 17-36 34-25 9 5 15 12 19 19 5-7 10-14 19-19 17-11 37 3 34 25-3 29-34 54-53 71Z"/><path d="M100 151c-13-12-34-30-36-49-2-14 10-22 21-15 7 4 11 10 15 16 4-6 8-12 15-16 11-7 23 1 21 15-2 19-23 37-36 49Z" fill="none" stroke="#f8dce2" stroke-width="5"/>',
+        ureters: '<path d="M66 35c-2 25 6 41 13 56 7 16-1 35-4 50-2 12 3 21 11 26m48-132c2 25-6 41-13 56-7 16 1 35 4 50 2 12-3 21-11 26" fill="none" stroke="#ae744b" stroke-width="13" stroke-linecap="round"/><path d="M66 35c-2 25 6 41 13 56 7 16-1 35-4 50-2 12 3 21 11 26m48-132c2 25-6 41-13 56-7 16 1 35 4 50 2 12-3 21-11 26" fill="none" stroke="#f2d6ad" stroke-width="5" stroke-linecap="round"/>',
+        duodenum: '<path d="M72 48c-12 0-19 10-19 23v58c0 20 13 32 33 32h47v-18H88c-10 0-16-5-16-15V72h35c17 0 22 20 11 31l-11 11 13 13 13-13c22-22 9-66-24-66H72Z"/><path d="M88 64v28m0 22v20" stroke="#f8d5b4" stroke-width="5" stroke-linecap="round"/>',
+        ileum: '<path d="M55 51c-13 0-17 15-5 21l94 48c13 7 9 22-4 22H60m5-79 74 40m-71 2 57 29m-65-5 43 0" fill="none" stroke="#ba7258" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 51c-13 0-17 15-5 21l94 48c13 7 9 22-4 22H60" fill="none" stroke="#f3c59f" stroke-width="6" stroke-linecap="round"/>',
+        retina: '<path d="M28 100c18-30 42-45 72-45s54 15 72 45c-18 30-42 45-72 45s-54-15-72-45Z"/><circle cx="100" cy="100" r="25" fill="#f7d6c6"/><circle cx="100" cy="100" r="11" fill="#754f6d"/><path d="M44 100h27m58 0h27M59 75l18 13m46 24 18 13m-82 0 18-13m46-24 18-13" fill="none" stroke="#f8e4d4" stroke-width="4"/>',
+        cochlea: '<path d="M122 44c-25-14-55-1-63 25-7 24 6 43 26 42 17-1 26-18 21-31-4-10-17-12-22-4-4 7 1 15 8 13 5-1 6-7 2-9m36-35c20 17 25 43 13 63-8 13-21 19-34 18-11-1-19-8-20-18-1-9 5-16 13-16 8 0 12 7 9 13-2 4-7 5-10 1" fill="none" stroke="#a76b4d" stroke-width="13" stroke-linecap="round"/><path d="M122 44c-25-14-55-1-63 25-7 24 6 43 26 42 17-1 26-18 21-31-4-10-17-12-22-4-4 7 1 15 8 13m36-45c20 17 25 43 13 63-8 13-21 19-34 18-11-1-19-8-20-18-1-9 5-16 13-16" fill="none" stroke="#f6d9bb" stroke-width="4" stroke-linecap="round"/>'
+      };
+      return '<defs><linearGradient id="organFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="' + light + '"/><stop offset="1" stop-color="' + dark + '"/></linearGradient></defs><g fill="url(#organFill)" stroke="' + dark + '" stroke-width="2.5" stroke-linejoin="round">' + paths[id] + '</g>';
+    }
+
+    function mascotSvg() {
+      return '<svg class="mascot-art" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg" focusable="false">' +
+        '<path d="M50 98C37 88 12 69 12 47c0-16 12-25 25-22 6 1 10 8 13 14 3-6 7-13 13-14 13-3 25 6 25 22 0 22-25 41-38 51Z" fill="#ed6f82" stroke="#c94d66" stroke-width="3"/>' +
+        '<path d="M25 47c0-9 5-15 13-17" fill="none" stroke="#f9a8ad" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M32 64v12c0 12 7 19 18 19s18-7 18-19V64" fill="none" stroke="#fff4f3" stroke-width="3.5" stroke-linecap="round"/>' +
+        '<circle cx="50" cy="96" r="5" fill="#44a6bd" stroke="#fff" stroke-width="2"/>' +
+        '<circle cx="40" cy="53" r="3.3" fill="#56384d"/><circle cx="60" cy="53" r="3.3" fill="#56384d"/>' +
+        '<circle cx="34" cy="61" r="3.5" fill="#ffb5b4" opacity=".8"/><circle cx="66" cy="61" r="3.5" fill="#ffb5b4" opacity=".8"/>' +
+        '<path class="mascot-mouth-happy" d="M40 64q10 12 20 0" fill="none" stroke="#713e56" stroke-width="3" stroke-linecap="round"/>' +
+        '<path class="mascot-mouth-sad" d="M40 70q10-12 20 0" fill="none" stroke="#713e56" stroke-width="3" stroke-linecap="round"/>' +
+        '<path class="mascot-tear" d="M69 57c-5 7-5 10 0 12 5-2 5-5 0-12Z" fill="#62bde0"/>' +
+        '<path d="M30 32v-7a20 12 0 0 1 40 0v7H30Z" fill="#fff" stroke="#cfe2e9" stroke-width="2"/>' +
+        '<path d="M50 19v12m-6-6h12" stroke="#20a79a" stroke-width="3" stroke-linecap="round"/>' +
+        '</svg>';
+    }
+
+    document.getElementById("hero-mascot-art").innerHTML = mascotSvg();
+    document.getElementById("mascot-illustration").innerHTML = mascotSvg();
+
+    const screens = {
+      home: document.getElementById("home-screen"),
+      level: document.getElementById("level-screen"),
+      quiz: document.getElementById("quiz-screen"),
+      result: document.getElementById("result-screen")
+    };
+    let selectedLevel = "facil";
+    let currentLevel = "facil";
+    let quizQuestions = [];
+    let questionIndex = 0;
+    let score = 0;
+    let correct = 0;
+    let wrong = 0;
+    let streak = 0;
+    let answered = false;
+    let audioContext = null;
+    let musicMaster = null;
+    let musicTimer = null;
+    let musicEnabled = false;
+    let musicStep = 0;
+
+    function updateMusicButton() {
+      const button = document.getElementById("audio-toggle");
+      button.setAttribute("aria-pressed", String(musicEnabled));
+      button.textContent = musicEnabled ? "♫ Música: encendida" : "♫ Música: apagada";
+    }
+
+    function playMusicNote(frequency, startTime, duration, volume, type) {
+      const oscillator = audioContext.createOscillator();
+      const envelope = audioContext.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, startTime);
+      envelope.gain.setValueAtTime(0.0001, startTime);
+      envelope.gain.exponentialRampToValueAtTime(volume, startTime + 0.06);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      oscillator.connect(envelope);
+      envelope.connect(musicMaster);
+      oscillator.start(startTime);
+      oscillator.stop(startTime + duration + 0.02);
+    }
+
+    function playMusicStep() {
+      if (!musicEnabled || !audioContext || !musicMaster) return;
+      const melody = [392, 493.88, 587.33, 493.88, 440, 523.25, 659.25, 523.25];
+      const now = audioContext.currentTime;
+      playMusicNote(melody[musicStep % melody.length], now, 0.52, 0.11, "sine");
+      if (musicStep % 4 === 0) playMusicNote(melody[musicStep % melody.length] / 2, now, 1.9, 0.025, "triangle");
+      musicStep += 1;
+    }
+
+    function playWinnerJingle() {
+      if (!musicEnabled || !audioContext || !musicMaster) return;
+      const now = audioContext.currentTime + 0.03;
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (frequency, index) {
+        playMusicNote(frequency, now + index * 0.14, 0.42, 0.16, "triangle");
+      });
+    }
+
+    function celebrateAnswer(button, isMilestone) {
+      const layer = document.getElementById("celebration-layer");
+      const bounds = button.getBoundingClientRect();
+      const colors = ["#18ac9c", "#49a4d0", "#f2bd50", "#f07886", "#8d7bd1"];
+      const count = isMilestone ? 36 : 20;
+      for (let index = 0; index < count; index += 1) {
+        const piece = document.createElement("span");
+        const isStar = index % 3 === 0;
+        piece.className = "celebration-piece " + (isStar ? "star" : "confetti");
+        if (isStar) piece.textContent = index % 2 === 0 ? "★" : "✦";
+        piece.style.setProperty("--origin-x", (bounds.left + bounds.width / 2) + "px");
+        piece.style.setProperty("--origin-y", (bounds.top + bounds.height / 2) + "px");
+        piece.style.setProperty("--piece-color", colors[index % colors.length]);
+        piece.style.setProperty("--piece-size", (isStar ? 11 + Math.random() * 9 : 6 + Math.random() * 5) + "px");
+        piece.style.setProperty("--x", ((Math.random() - 0.5) * (isMilestone ? 340 : 250)) + "px");
+        piece.style.setProperty("--y", ((Math.random() - 0.55) * (isMilestone ? 300 : 220)) + "px");
+        piece.style.setProperty("--turn", (Math.random() * 540 - 270) + "deg");
+        piece.addEventListener("animationend", function () { piece.remove(); }, { once: true });
+        layer.appendChild(piece);
+        window.setTimeout(function () { piece.remove(); }, 1400);
+      }
+    }
+
+    function updateStreakBadge(isMilestone) {
+      const badge = document.getElementById("streak-badge");
+      if (streak < 3) {
+        badge.hidden = true;
+        badge.classList.remove("pop");
+        return;
+      }
+      document.getElementById("streak-count").textContent = String(streak);
+      badge.hidden = false;
+      if (isMilestone) {
+        badge.classList.remove("pop");
+        void badge.offsetWidth;
+        badge.classList.add("pop");
+      }
+    }
+
+    function setMascotMood(mood, message) {
+      document.getElementById("mascot-coach").dataset.mood = mood;
+      document.getElementById("mascot-message").textContent = message;
+    }
+
+    function stopMusic() {
+      musicEnabled = false;
+      if (musicTimer !== null) {
+        window.clearInterval(musicTimer);
+        musicTimer = null;
+      }
+      if (musicMaster && audioContext) musicMaster.gain.setTargetAtTime(0, audioContext.currentTime, 0.12);
+      updateMusicButton();
+      document.getElementById("audio-status").textContent = "Música apagada.";
+    }
+
+    function startMusic() {
+      if (musicEnabled) return;
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextConstructor) {
+        document.getElementById("audio-status").textContent = "Este navegador no permite reproducir la música.";
+        return;
+      }
+      if (!audioContext) {
+        try {
+          audioContext = new AudioContextConstructor();
+          musicMaster = audioContext.createGain();
+          musicMaster.gain.value = 0;
+          musicMaster.connect(audioContext.destination);
+        } catch (error) {
+          document.getElementById("audio-status").textContent = "No se pudo iniciar la música: " + error.message;
+          return;
+        }
+      }
+      musicEnabled = true;
+      updateMusicButton();
+      document.getElementById("audio-status").textContent = "Música ambiental encendida. Usa el botón superior para silenciarla.";
+      musicMaster.gain.cancelScheduledValues(audioContext.currentTime);
+      musicMaster.gain.setTargetAtTime(0.5, audioContext.currentTime, 0.2);
+      if (audioContext.state === "suspended") {
+        audioContext.resume().catch(function (error) {
+          musicEnabled = false;
+          if (musicTimer !== null) window.clearInterval(musicTimer);
+          musicTimer = null;
+          updateMusicButton();
+          document.getElementById("audio-status").textContent = "No se pudo reproducir la música: " + error.message;
+        });
+      }
+      playMusicStep();
+      if (musicTimer === null) musicTimer = window.setInterval(playMusicStep, 700);
+    }
+
+    function showScreen(name) {
+      Object.keys(screens).forEach(function (key) {
+        screens[key].classList.toggle("active", key === name);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startGame() {
+      currentLevel = selectedLevel;
+      quizQuestions = questions[currentLevel].slice();
+      questionIndex = 0;
+      score = 0;
+      correct = 0;
+      wrong = 0;
+      streak = 0;
+      updateStreakBadge(false);
+      setMascotMood("neutral", "¡Tú puedes! Lee la pista.");
+      const levelBadge = document.getElementById("level-badge");
+      levelBadge.textContent = "NIVEL " + levelNames[currentLevel].toUpperCase();
+      levelBadge.dataset.level = currentLevel;
+      screens.quiz.dataset.level = currentLevel;
+      document.getElementById("score").textContent = "0";
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const item = quizQuestions[questionIndex];
+      const questionNumber = questionIndex + 1;
+      const percent = Math.round(questionNumber / quizQuestions.length * 100);
+      answered = false;
+      setMascotMood("neutral", "¡Tú puedes! Lee la pista.");
+      document.getElementById("question-counter").textContent = "PREGUNTA " + questionNumber + " DE " + quizQuestions.length;
+      document.getElementById("progress-percent").textContent = percent + "%";
+      document.getElementById("progress-fill").style.width = percent + "%";
+      document.querySelector(".progress-track").setAttribute("aria-valuenow", String(questionNumber));
+      document.getElementById("question-title").textContent = "Descubre el órgano";
+      document.getElementById("clue").textContent = item.clue;
+      const illustration = document.getElementById("organ-illustration");
+      illustration.innerHTML = organSvg(item.id);
+      illustration.setAttribute("aria-label", "Ilustración educativa de " + item.organ.toLowerCase());
+      illustration.style.setProperty("--tilt", ((questionIndex % 5) - 2) + "deg");
+      const imagePanel = document.querySelector(".organ-panel");
+      imagePanel.classList.remove("is-revealed");
+      const revealButton = document.getElementById("image-reveal");
+      revealButton.setAttribute("aria-pressed", "false");
+      revealButton.textContent = "Revelar colores";
+      const feedback = document.getElementById("feedback");
+      feedback.className = "feedback";
+      feedback.innerHTML = "";
+      const next = document.getElementById("next-button");
+      next.hidden = true;
+      next.textContent = questionIndex === quizQuestions.length - 1 ? "Ver resultados →" : "Siguiente pregunta →";
+      const grid = document.getElementById("answer-grid");
+      grid.innerHTML = "";
+      item.options.forEach(function (option) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "answer";
+        button.textContent = option;
+        button.addEventListener("click", function () { selectAnswer(button, option, item); });
+        grid.appendChild(button);
+      });
+    }
+
+    function selectAnswer(button, answer, item) {
+      if (answered) return;
+      answered = true;
+      const isCorrect = answer === item.organ;
+      const buttons = Array.from(document.querySelectorAll(".answer"));
+      buttons.forEach(function (choice) {
+        choice.disabled = true;
+        if (choice.textContent === item.organ) choice.classList.add("correct");
+        else if (choice === button && !isCorrect) choice.classList.add("incorrect");
+        else choice.classList.add("muted");
+      });
+      const feedback = document.getElementById("feedback");
+      if (isCorrect) {
+        score += 10;
+        correct += 1;
+        streak += 1;
+        const streakMilestone = [3, 5, 10, 15].includes(streak);
+        setMascotMood("happy", streakMilestone ? "¡Racha increíble! ¡Vamos!" : "¡Sí! ¡Lo lograste!");
+        feedback.className = "feedback show good";
+        feedback.innerHTML = "<strong>¡Excelente! +10 puntos 🎉</strong>" + item.explain;
+        updateStreakBadge(streakMilestone);
+        celebrateAnswer(button, streakMilestone);
+        if (streakMilestone) {
+          feedback.innerHTML += "<strong>👑 ¡Racha de " + streak + " aciertos! ¡Fanfarria de campeones!</strong>";
+          playWinnerJingle();
+        }
+      } else {
+        wrong += 1;
+        streak = 0;
+        updateStreakBadge(false);
+        setMascotMood("sad", "¡Ups! No pasa nada; aprendemos juntos.");
+        feedback.className = "feedback show bad";
+        feedback.innerHTML = "<strong>¡A seguir aprendiendo! La respuesta era " + item.organ + ".</strong>" + item.explain;
+      }
+      document.getElementById("score").textContent = String(score);
+      document.getElementById("next-button").hidden = false;
+    }
+
+    function showResults() {
+      document.getElementById("final-score").textContent = String(score);
+      document.getElementById("correct-count").textContent = String(correct);
+      document.getElementById("wrong-count").textContent = String(wrong);
+      document.getElementById("level-result").textContent = levelNames[currentLevel];
+      screens.result.dataset.level = currentLevel;
+      const title = document.getElementById("result-title");
+      const message = document.getElementById("result-message");
+      const medal = document.getElementById("result-medal");
+      if (correct === 15) {
+        title.textContent = "¡Impresionante!";
+        message.textContent = "¡Un resultado perfecto! Dominas este reto de anatomía.";
+        medal.textContent = "🏆";
+      } else if (correct >= 10) {
+        title.textContent = "¡Gran trabajo!";
+        message.textContent = "Tienes una base excelente. ¡Sigue aprendiendo!";
+        medal.textContent = "🌟";
+      } else if (correct >= 6) {
+        title.textContent = "¡Vas por buen camino!";
+        message.textContent = "Cada pregunta cuenta. Repasa lo aprendido y vuelve a intentarlo.";
+        medal.textContent = "🩺";
+      } else {
+        title.textContent = "¡Sigue practicando!";
+        message.textContent = "La anatomía se aprende paso a paso. ¡Tu siguiente intento será mejor!";
+        medal.textContent = "💪";
+      }
+      showScreen("result");
+    }
+
+    document.getElementById("start-button").addEventListener("click", function () { startMusic(); showScreen("level"); });
+    document.getElementById("play-button").addEventListener("click", startGame);
+    document.getElementById("audio-toggle").addEventListener("click", function () {
+      if (musicEnabled) stopMusic();
+      else startMusic();
+    });
+    document.getElementById("image-reveal").addEventListener("click", function () {
+      const revealed = document.querySelector(".organ-panel").classList.toggle("is-revealed");
+      this.setAttribute("aria-pressed", String(revealed));
+      this.textContent = revealed ? "Volver a silueta" : "Revelar colores";
+    });
+    document.getElementById("home-button").addEventListener("click", function () { showScreen("home"); });
+    document.getElementById("quit-button").addEventListener("click", function () { showScreen("level"); });
+    document.getElementById("next-button").addEventListener("click", function () {
+      if (!answered) return;
+      if (questionIndex === quizQuestions.length - 1) showResults();
+      else { questionIndex += 1; renderQuestion(); }
+    });
+    document.getElementById("replay-button").addEventListener("click", startGame);
+    document.getElementById("levels-button").addEventListener("click", function () { showScreen("level"); });
+    document.querySelectorAll(".level-card").forEach(function (card) {
+      card.addEventListener("click", function () {
+        selectedLevel = card.dataset.level;
+        document.querySelectorAll(".level-card").forEach(function (other) {
+          const selected = other === card;
+          other.classList.toggle("selected", selected);
+          other.setAttribute("aria-pressed", String(selected));
+        });
+      });
+    });
+  </script>
 </body>
 </html>
